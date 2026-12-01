@@ -71,13 +71,28 @@ test('keeps county and local headlines and the trust grid readable across screen
       } else {
         await expect(page.locator('#hero-title')).toHaveText('Home Remodeling Experts in Norman, OK');
       }
+      if (!path.startsWith('/services/')) await expect.poll(() => page.locator('#home-hero').evaluate(hero => {
+        const heading = hero.querySelector('h1')!;
+        const subheader = hero.querySelector('.hero-subheader')!;
+        const range = document.createRange();
+        range.selectNodeContents(heading);
+        const headingLeft = heading.getBoundingClientRect().left;
+        const visibleWidth = Math.max(...Array.from(range.getClientRects(), rect => rect.right - headingLeft));
+        const subheaderWidth = subheader.getBoundingClientRect().width;
+        return Math.abs(subheaderWidth / visibleWidth - .95) <= .01 && subheader.getBoundingClientRect().right <= headingLeft + visibleWidth + 1;
+      })).toBe(true);
       await expect(grid.getByRole('listitem')).toHaveText([
         'Licensed & Insured', 'FREE In-Home Estimates', 'Locally Owned & Operated', 'Fixed-Price Proposals',
       ]);
       const badge = page.locator('.hero-google-rating');
-      await expect(badge).toHaveAccessibleName('Rated 4.9 out of 5 stars based on reviews on Google, Facebook, and Yelp');
-      await expect(badge.locator('.hero-review-sources')).toHaveText('Reviews based on Google, Facebook & Yelp');
-      await expect(badge.locator('.hero-rating-star')).toHaveCount(5);
+      await expect(badge).toHaveAccessibleName('Read 46 customer reviews, rated 4.9 out of 5');
+      await expect(badge).toHaveAttribute('href', '#customer-reviews');
+      await expect(badge.locator('.hero-review-sources')).toHaveText('Google, Facebook & Yelp reviews');
+      await expect(badge.locator('.review-stars-row').first().locator('svg')).toHaveCount(5);
+      await expect(badge.locator('.review-stars-row').first()).toHaveCSS('color', 'rgb(155, 148, 140)');
+      await expect(badge.locator('.review-stars-fill')).toHaveCSS('color', 'rgb(255, 196, 0)');
+      await expect(badge.locator('.review-stars-row svg').first()).toHaveCSS('border-top-width', '0px');
+      await expect(badge.locator('.review-stars-row svg').first()).toHaveCSS('stroke', 'none');
       await expect(badge.locator('.hero-review-logo')).toHaveCount(3);
       await expect.poll(() => badge.locator('img').evaluateAll(images =>
         images.every(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true);
@@ -98,6 +113,14 @@ test('keeps county and local headlines and the trust grid readable across screen
       await expect.poll(() => page.locator('.hero-cta-buttons').evaluate(container => {
         const buttons = Array.from(container.children, button => button.getBoundingClientRect());
         const stacked = buttons[0].top !== buttons[1].top;
+        const home = !!container.closest('.home-hero');
+        if (home) {
+          const copy = container.closest('.hero-copy')!;
+          const style = getComputedStyle(copy);
+          const width = copy.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return buttons.every(button => button.width < width) &&
+            (innerWidth <= 390 ? stacked : !stacked && buttons[0].right <= buttons[1].left);
+        }
         if (innerWidth <= 390 && !stacked) return false;
         if (!stacked) return buttons[0].right <= buttons[1].left;
         const copy = container.closest('.hero-copy')!;
@@ -123,6 +146,7 @@ test('keeps county and local headlines and the trust grid readable across screen
 });
 
 test('keeps the home headline and eyebrow responsive beside the estimate form', async ({ page }) => {
+  const actionWidths: number[][] = [];
   for (const width of [320, 390, 768, 1099, 1100, 1279, 1280, 1366, 1440, 1600, 1680, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
@@ -149,43 +173,85 @@ test('keeps the home headline and eyebrow responsive beside the estimate form', 
       const headingBounds = heading.getBoundingClientRect();
       const subheaderBounds = subheader.getBoundingClientRect();
       const reviewBounds = review.getBoundingClientRect();
+      const buttons = Array.from(hero.querySelectorAll('.hero-cta-buttons .button'), button => button.getBoundingClientRect().width);
       const form = hero.querySelector('.hero-estimate')!;
       const formBounds = form.getBoundingClientRect();
       const firstLine = document.createRange();
       firstLine.selectNodeContents(heading.firstChild!);
+      const headline = document.createRange();
+      headline.selectNodeContents(heading);
+      const visibleHeadlineWidth = Math.max(...Array.from(headline.getClientRects(), rect => rect.right - headingBounds.left));
       const contentWidth = copy.clientWidth - parseFloat(copyStyle.paddingLeft) - parseFloat(copyStyle.paddingRight);
       return {
         lineCount: headingBounds.height / parseFloat(headingStyle.lineHeight),
         headingFits: heading.scrollWidth <= heading.clientWidth + 1,
         headingWidth: headingBounds.width,
+        visibleHeadlineWidth,
         firstLineRatio: firstLine.getBoundingClientRect().width / innerWidth,
         subheaderWidth: subheaderBounds.width,
         reviewWidth: reviewBounds.width,
+        buttons,
         contentWidth,
         formVisible: getComputedStyle(form).display !== 'none',
         noCollision: getComputedStyle(form).display === 'none' ||
           headingBounds.right <= formBounds.left && subheaderBounds.right <= formBounds.left,
       };
     });
+    actionWidths.push(layout.buttons);
     expect(layout.lineCount).toBeCloseTo(2, 1);
     expect(layout.headingFits).toBe(true);
     expect(layout.noCollision).toBe(true);
     expect(layout.formVisible).toBe(width >= 1100);
+    expect(layout.subheaderWidth / layout.visibleHeadlineWidth).toBeCloseTo(.95, 2);
+    expect(layout.subheaderWidth).toBeLessThanOrEqual(layout.visibleHeadlineWidth);
     if (width >= 1100) {
       expect(layout.firstLineRatio).toBeGreaterThanOrEqual(.5);
       expect(layout.firstLineRatio).toBeLessThanOrEqual(.6);
     } else {
       expect(layout.headingWidth).toBeCloseTo(layout.contentWidth, 0);
-      expect(layout.subheaderWidth).toBeCloseTo(layout.contentWidth, 0);
+      expect(layout.subheaderWidth).toBeLessThanOrEqual(layout.contentWidth * .95);
     }
     if (layout.contentWidth > 406) expect(layout.reviewWidth).toBeLessThan(layout.contentWidth);
     await expectNoPageOverflow(page);
+  }
+  for (const widths of actionWidths) {
+    expect(widths[0]).toBeCloseTo(actionWidths[0][0], 1);
+    expect(widths[1]).toBeCloseTo(actionWidths[0][1], 1);
   }
 
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('/service-areas/norman');
   await expect(page.locator('.hero-eyebrow')).toBeVisible();
   await expect(page.locator('.hero-eyebrow')).toHaveText('Home remodeling in Norman, OK');
+});
+
+test('loads production reviews in responsive batches and columns', async ({ page }) => {
+  for (const [width, batchSize, columns] of [[390, 3, 1], [768, 6, 2], [1440, 8, 4]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const reviews = page.getByRole('region', { name: 'What Homeowners Say About Our Services' });
+    const cards = reviews.getByRole('listitem');
+    const more = reviews.getByRole('button', { name: 'Load More' });
+    await expect(cards).toHaveCount(batchSize);
+    await expect.poll(() => reviews.locator('.google-reviews-grid').evaluate(element =>
+      getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(columns);
+    await expect.poll(() => reviews.locator('.google-reviews-platform-actions').evaluate(element =>
+      getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(width <= 620 ? 1 : 3);
+    const expand = reviews.locator('.google-review-expand').first();
+    await expect(expand).toBeVisible();
+    await expand.click();
+    await expect(expand).toHaveAttribute('aria-expanded', 'true');
+    await expect(expand).toHaveText('Read less');
+    await more.click();
+    await expect(cards).toHaveCount(batchSize * 2);
+    await expect(cards.nth(batchSize)).toBeFocused();
+    if (width === 1440) {
+      while (await more.isVisible()) await more.click();
+      await expect(cards).toHaveCount(46);
+      await expect(more).toBeHidden();
+    }
+    await expectNoPageOverflow(page);
+  }
 });
 
 test('smoothly scrolls See Our Work links and preserves focus and history', async ({ page }) => {
@@ -378,15 +444,59 @@ test('advances the process only until the customer chooses a step', async ({ pag
 
 test('keeps the keyboard-selected gallery photo in view after a wide-to-narrow resize', async ({ page }) => {
   await page.goto('/services/bathroom');
-  const featured = page.getByRole('region', { name: 'Featured Work' });
+  const featured = page.getByRole('region', { name: 'Our Featured Work' });
   const selected = featured.locator('button[tabindex="0"]');
   await selected.scrollIntoViewIfNeeded();
   await page.setViewportSize({ width: 390, height: 800 });
   await selected.scrollIntoViewIfNeeded();
   await selected.press('ArrowRight');
-  await expect(selected).toHaveAccessibleName(/Bathroom Remodeling: After/);
+  await expect(selected).toHaveAccessibleName(/Bathroom Remodeling.*Completed bathroom/);
   await expect(selected).toBeFocused();
   await expect(selected).toBeInViewport({ ratio: 0.95 });
+});
+
+test('matches the home carousel image sizing and returning block to the form on desktop', async ({ page }) => {
+  for (const width of [901, 1100, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const inspiration = page.locator('#why-choose-us button[tabindex="0"] img');
+    await inspiration.scrollIntoViewIfNeeded();
+    await expect(inspiration).toHaveCSS('object-fit', 'contain');
+    await expect.poll(() => inspiration.evaluate(image => {
+      const bounds = image.getBoundingClientRect();
+      return Math.abs(bounds.width / bounds.height - 1.5) < .01;
+    })).toBe(true);
+
+    const returning = page.locator('#why-customers-return button[tabindex="0"] img');
+    await returning.scrollIntoViewIfNeeded();
+    await expect(returning).toHaveCSS('object-fit', 'contain');
+    await expect.poll(() => page.locator('.estimate-section-inner').evaluate(section => {
+      const gallery = section.querySelector('.estimate-section-copy')!.getBoundingClientRect();
+      const carousel = section.querySelector('.media-carousel-viewport')!.getBoundingClientRect();
+      const button = section.querySelector('.gallery-photo-button')!.getBoundingClientRect();
+      const image = section.querySelector('.gallery-photo-button img')!.getBoundingClientRect();
+      const form = section.querySelector('.estimate-form-panel')!.getBoundingClientRect();
+      return Math.abs(gallery.top - form.top) < 1 && Math.abs(gallery.bottom - form.bottom) < 1 &&
+        Math.abs(carousel.bottom - form.bottom) < 1 && Math.abs(button.bottom - form.bottom) < 1 &&
+        Math.abs(image.bottom - form.bottom) < 1;
+    })).toBe(true);
+  }
+});
+
+test('keeps enlarged gallery images inside the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/');
+  const gallery = page.getByRole('group', { name: 'Remodeling inspiration' });
+  await gallery.locator('button[tabindex="0"]').click();
+  const dialog = gallery.getByRole('dialog');
+  const image = dialog.getByRole('img');
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => image.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    const dialogBounds = element.closest('dialog')!.getBoundingClientRect();
+    return bounds.height <= innerHeight - 144 + 1 && bounds.width <= innerWidth - 24 + 1 &&
+      dialogBounds.top >= 12 - 1 && dialogBounds.bottom <= innerHeight - 12 + 1;
+  })).toBe(true);
 });
 
 
@@ -429,7 +539,7 @@ test('keeps the requested paired rows across form variants and screen sizes', as
         const panel = page.locator('.estimate-form-panel');
         await expect(panel.locator('#estimate-section-title')).toHaveText('Bring Your Dream Home to Life with Expert Remodeling');
         await expect(panel.locator('.section-head p')).toHaveText("Tell us how to reach you, and we'll call to discuss your remodeling project.");
-        await expect(page.locator('#remodel-gallery-title')).toHaveText('Why Homeowners Keep Returning');
+        await expect(page.locator('#featured-gallery-title')).toHaveText('Why Homeowners Keep Returning');
         await expect(panel).toHaveCSS('box-shadow', 'none');
         await expect(panel.locator('h2')).toHaveCSS('font-size', await page.locator('.hero-estimate h2').evaluate(heading => getComputedStyle(heading).fontSize));
         if (width <= 900) {
@@ -722,7 +832,7 @@ test('aligns footer groups and keeps its bottom strip together on tablets', asyn
         box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top));
       if (!inside || !separate) return false;
       if (innerWidth >= 1100) return boxes.every(box => box.top === brand.top) &&
-        brand.right <= contact.left && contact.right <= explore.left && explore.right <= remodeling.left;
+        brand.right <= explore.left && explore.right <= remodeling.left && remodeling.right <= contact.left;
       if (bounds.width >= 496) return brand.top === contact.top && brand.right <= contact.left &&
         explore.top === remodeling.top && explore.right <= remodeling.left && brand.bottom <= explore.top;
       return brand.bottom <= contact.top && contact.bottom <= explore.top && explore.bottom <= remodeling.top &&
@@ -773,9 +883,11 @@ test('uses the full homepage hero width and keeps service heroes at two-thirds o
         const home = section.id === 'home-hero';
         const expectedWidth = home ? innerWidth - 2 * gutter : (innerWidth - 2 * gutter) * 2 / 3;
         const reviewWidth = copy.querySelector('.hero-google-rating')!.getBoundingClientRect().width;
+        const actionWidth = copy.querySelector('.hero-cta-buttons')!.getBoundingClientRect().width;
+        const trustWidth = copy.querySelector('.hero-trust-points')!.getBoundingClientRect().width;
         return section.getBoundingClientRect().height >= content.height && Math.abs(content.width - padding - expectedWidth) < 1 &&
-          ['.hero-cta-buttons', '.hero-trust-points'].every(selector => Math.abs(copy.querySelector(selector)!.getBoundingClientRect().width - expectedWidth) < 1) &&
-          (home ? reviewWidth < expectedWidth : Math.abs(reviewWidth - expectedWidth) < 1);
+          (home ? reviewWidth < expectedWidth && actionWidth < expectedWidth && Math.abs(trustWidth - expectedWidth) < 1 :
+            [reviewWidth, actionWidth, trustWidth].every(width => Math.abs(width - expectedWidth) < 1));
       })).toBe(true);
       const hero = page.locator('.quote-form-hero');
       const height = (await hero.boundingBox())!.height;

@@ -1,11 +1,11 @@
 import { For, createSignal } from 'solid-js';
-import BeforeAfterGallery from '../components/BeforeAfterGallery';
+import FeaturedWorkGallery from '../components/FeaturedWorkGallery';
 import { EstimateTrigger, QuoteLabel } from '../components/estimate/Estimate';
 import EstimateSection from '../components/estimate/EstimateSection';
 import HeroEstimate from '../components/estimate/HeroEstimate';
 import HeroActions from '../components/HeroActions';
 import { Icon } from '../components/Icon';
-import LocalPreviewReviews from '../components/LocalPreviewReviews';
+import GoogleReviews from '../components/GoogleReviews';
 import { Photo } from '../components/Photo';
 import SectionHeading from '../components/SectionHeading';
 import type { ServiceRoute } from '../shared/service-routes';
@@ -50,8 +50,8 @@ export default function Service(props: { service: ServiceRoute }) {
 
     <section id="featured-work" class="section featured-work" aria-labelledby="featured-work-title" tabindex="-1">
       <div class="shell">
-        <SectionHeading id="featured-work-title" title="Featured Work" />
-        <BeforeAfterGallery service={props.service.id} />
+        <SectionHeading id="featured-work-title" title="Our Featured Work" />
+        <FeaturedWorkGallery service={props.service.id} />
       </div>
     </section>
 
@@ -74,9 +74,9 @@ export default function Service(props: { service: ServiceRoute }) {
       </div>
     </section>
 
-    <LocalPreviewReviews />
+    <GoogleReviews />
     <EstimateSection category={props.service.id}>
-      <BeforeAfterGallery service={props.service.id} placement="estimate" />
+      <FeaturedWorkGallery service={props.service.id} placement="estimate" />
     </EstimateSection>
   </main>;
 }

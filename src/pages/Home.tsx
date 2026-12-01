@@ -1,4 +1,4 @@
-import { For, Show } from 'solid-js';
+import { For, onCleanup, onMount, Show } from 'solid-js';
 import { displayedCategories, photos, site } from '../shared/content';
 import { findServiceRoute, serviceHref } from '../shared/service-routes';
 import { EstimateTrigger, QuoteLabel } from '../components/estimate/Estimate';
@@ -9,8 +9,8 @@ import { Photo } from '../components/Photo';
 import { Icon } from '../components/Icon';
 import SectionHeading from '../components/SectionHeading';
 import WhyChooseUs from '../components/WhyChooseUs';
-import BeforeAfterGallery from '../components/BeforeAfterGallery';
-import LocalPreviewReviews from '../components/LocalPreviewReviews';
+import FeaturedWorkGallery from '../components/FeaturedWorkGallery';
+import GoogleReviews from '../components/GoogleReviews';
 import ProcessTimeline from '../components/ProcessTimeline';
 
 export default function Home(props: { location?: string } = {}) {
@@ -18,14 +18,37 @@ export default function Home(props: { location?: string } = {}) {
   const isCommunityPage = () => Boolean(props.location);
   const place = () => location().split(/,\s*/, 1)[0];
   const state = () => location().slice(place().length);
+  let headline!: HTMLHeadingElement;
+  let subheader!: HTMLParagraphElement;
+
+  onMount(() => {
+    let active = true;
+    const measure = () => {
+      const range = document.createRange();
+      range.selectNodeContents(headline);
+      const left = headline.getBoundingClientRect().left;
+      const visibleWidth = Math.max(0, ...Array.from(range.getClientRects(), rect => rect.right - left));
+      if (visibleWidth) subheader.style.setProperty('--hero-subheader-width', `${visibleWidth * .95}px`);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(headline);
+    window.addEventListener('resize', measure);
+    measure();
+    void document.fonts.ready.then(() => { if (active) measure(); });
+    onCleanup(() => {
+      active = false;
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    });
+  });
 
   return <main id="main-content" class="home-page" tabindex="-1">
     <section id="home-hero" class="hero home-hero quote-form-hero hero-wide-copy" aria-labelledby="hero-title" data-reveal-group="" data-reveal-children="">
       <Photo image={photos.kitchen} priority sizes="100vw" class="hero-photo" />
       <div class="hero-copy">
         <p class="hero-eyebrow">{isCommunityPage() ? `Home remodeling in ${location()}` : 'Home remodeling across Oklahoma County'}</p>
-        <h1 id="hero-title">Home Remodeling Experts<br /> in <span class="hero-city">{place()}</span>{state()}</h1>
-        <p class="hero-subheader">Planning a kitchen, bathroom, or basement update? Tell us about your project and get a free quote.</p>
+        <h1 ref={headline} id="hero-title">Home Remodeling Experts<br /> in <span class="hero-city">{place()}</span>{state()}</h1>
+        <p ref={subheader} class="hero-subheader">Planning a kitchen, bathroom, or basement update? Tell us about your project and get a free quote.</p>
         <HeroActions workHref="#why-choose-us" />
       </div>
       <HeroEstimate />
@@ -60,7 +83,7 @@ export default function Home(props: { location?: string } = {}) {
 
     <ProcessTimeline />
 
-    <LocalPreviewReviews />
-    <EstimateSection><BeforeAfterGallery /></EstimateSection>
+    <GoogleReviews />
+    <EstimateSection><FeaturedWorkGallery /></EstimateSection>
   </main>;
 }

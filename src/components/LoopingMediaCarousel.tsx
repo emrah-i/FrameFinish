@@ -4,13 +4,14 @@ import { createEffect, createSignal, For, onCleanup, onMount, Show, type JSX } f
 import { Icon } from './Icon';
 import './media-carousel.css';
 
-type GalleryPhoto = { title: string; src: string; alt: string };
+type GalleryPhoto = { title: string; src: string; alt: string; width?: number; height?: number };
 export const serviceCarouselImageSizes = '(max-width: 620px) 80vw, (max-width: 1000px) 45vw, 30vw';
 
 export default function LoopingMediaCarousel<T extends GalleryPhoto>(props: {
   variant: 'services' | 'comparisons';
   label: string;
   items: readonly T[];
+  showCaptions?: boolean;
   renderImage: (item: T) => JSX.Element;
 }) {
   const count = props.items.length;
@@ -137,7 +138,7 @@ export default function LoopingMediaCarousel<T extends GalleryPhoto>(props: {
           };
           return <div class="media-carousel-item" aria-hidden={index() >= count && !active() ? 'true' : undefined}>
             <figure>
-              <figcaption>{item.title}</figcaption>
+              <Show when={props.showCaptions !== false}><figcaption>{item.title}</figcaption></Show>
               <button type="button" class="gallery-photo-button rounded" tabindex={active() ? 0 : -1} onKeyDown={activate} onKeyUp={activate}
                 aria-label={`Enlarge ${item.title}: ${item.alt}`} aria-haspopup="dialog" onClick={event => {
                   if (!event.defaultPrevented) open(event.currentTarget, item);
@@ -158,7 +159,9 @@ export default function LoopingMediaCarousel<T extends GalleryPhoto>(props: {
           <h2>{image().title}</h2>
           <button type="button" class="dialog-close rounded" autofocus aria-label="Close image" onClick={() => dialog.close()}><Icon name="close" /></button>
         </div>
-        <img class="rounded" src={image().src} alt={image().alt} />
+        <div class="gallery-image-frame">
+          <img class="rounded" src={image().src} alt={image().alt} width={image().width} height={image().height} />
+        </div>
       </div>}</Show>
     </dialog>
   </div>;

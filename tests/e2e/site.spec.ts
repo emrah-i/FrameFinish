@@ -267,21 +267,24 @@ test('submits header, service, and footer quotes with their entry points', async
   await expect(footer).toBeFocused();
 });
 
-test('opens service details, switches FAQ answers, and operates the before-and-after gallery by keyboard', async ({ page }) => {
+test('opens service details, switches FAQ answers, and operates the completed-work gallery by keyboard', async ({ page }) => {
   await page.goto('/services/bathroom');
   await page.getByRole('link', { name: 'See Our Work' }).click();
   await expect(page).toHaveURL(/#featured-work$/);
-  const gallery = page.getByRole('region', { name: 'Featured Work' }).getByRole('group', { name: 'Before and after remodels' });
+  const gallery = page.getByRole('region', { name: 'Our Featured Work' }).getByRole('group', { name: 'Bathroom remodeling projects' });
+  await expect(gallery.locator('figcaption')).toHaveCount(0);
   const activePhoto = gallery.locator('button[tabindex="0"]');
-  await expect(activePhoto).toHaveAccessibleName(/Bathroom Remodeling: Before/);
+  await expect(activePhoto).toHaveAccessibleName(/Completed bathroom/);
   await activePhoto.press('ArrowRight');
-  await expect(activePhoto).toHaveAccessibleName(/Bathroom Remodeling: After/);
+  await expect(activePhoto).toHaveAccessibleName(/Bathroom Remodeling.*Completed bathroom/);
   await expect(activePhoto).toBeFocused();
   await activePhoto.press('Enter');
-  const image = gallery.getByRole('dialog', { name: 'Bathroom Remodeling: After' });
+  const image = gallery.getByRole('dialog', { name: 'Bathroom Remodeling' });
   await expect(image).toBeVisible();
-  await expect(image.getByRole('img')).toHaveAccessibleName(/walnut-toned vanity/i);
+  await expect(image.getByRole('img')).toHaveAccessibleName(/completed bathroom/i);
   await expect.poll(() => image.getByRole('img').evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => image.getByRole('img').evaluate((element: HTMLImageElement) =>
+    element.getBoundingClientRect().width <= element.naturalWidth + 1)).toBe(true);
   await page.keyboard.press('Escape');
   await expect(image).toBeHidden();
   await expect(activePhoto).toBeFocused();
@@ -301,10 +304,21 @@ test('opens service details, switches FAQ answers, and operates the before-and-a
   await expect(second).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('makes the process steps and additional preview reviews usable', async ({ page }) => {
+test('makes the process steps and production reviews usable', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'See Our Work' }).click();
   await expect(page).toHaveURL(/#why-choose-us$/);
+  const inspiration = page.getByRole('group', { name: 'Remodeling inspiration' });
+  await expect.poll(() => inspiration.locator('figure img').evaluateAll(images =>
+    new Set(images.map(image => image.getAttribute('src'))).size)).toBe(19);
+  await expect(inspiration.locator('figcaption').first()).toHaveText('Kitchen Remodeling');
+  await expect(inspiration.locator('figcaption').nth(1)).toHaveText('Bathroom Remodeling');
+  await expect(inspiration.locator('figcaption').nth(2)).toHaveText('Basement Remodeling');
+  const returning = page.getByRole('group', { name: 'Why Homeowners Keep Returning' })
+    .getByRole('group', { name: 'Completed remodeling projects' });
+  await expect.poll(() => returning.locator('figure img').evaluateAll(images =>
+    new Set(images.map(image => image.getAttribute('src'))).size)).toBe(19);
+  await expect(returning).toHaveClass(/media-carousel--services/);
   const process = page.getByRole('region', { name: 'How Our Home Remodeling Process Works' });
   const first = process.getByRole('button', { name: /Step 1/ });
   const third = process.getByRole('button', { name: /Step 3/ });
@@ -315,13 +329,26 @@ test('makes the process steps and additional preview reviews usable', async ({ p
 
   const reviews = page.getByRole('region', { name: 'What Homeowners Say About Our Services' });
   const items = reviews.getByRole('listitem');
-  const more = reviews.getByRole('button', { name: /Load more/ });
-  await expect(items).toHaveCount(12);
-  await expect(reviews.getByRole('button', { name: 'Review us on Google' })).toBeDisabled();
+  const more = reviews.getByRole('button', { name: 'Load More' });
+  const batchSize = await page.evaluate(() => innerWidth <= 540 ? 3 : innerWidth <= 940 ? 6 : 8);
+  await expect(items).toHaveCount(batchSize);
+  for (const platform of ['Google', 'Facebook', 'Yelp']) {
+    const action = reviews.getByRole('link', { name: `Review on ${platform}` });
+    await expect(action).toHaveAttribute('href', `https://www.${platform.toLowerCase()}.com/`);
+    await expect(action).toHaveAttribute('target', '_blank');
+  }
   await more.click();
-  await expect(items).toHaveCount(16);
-  await expect(items.nth(12)).toBeFocused();
-  await expect(more).toBeHidden();
+  await expect(items).toHaveCount(batchSize * 2);
+  await expect(items.nth(batchSize)).toBeFocused();
+});
+
+test('links the animated hero review badge to the production reviews', async ({ page }) => {
+  await page.goto('/');
+  const badge = page.getByRole('link', { name: 'Read 46 customer reviews, rated 4.9 out of 5' });
+  await expect(badge).toHaveCSS('transition-property', /background-color.*transform|transform.*background-color/);
+  await badge.click();
+  await expect(page).toHaveURL(/#customer-reviews$/);
+  await expect(page.getByRole('region', { name: 'What Homeowners Say About Our Services' })).toBeInViewport();
 });
 
 test.describe('with JavaScript disabled', () => {
@@ -329,6 +356,14 @@ test.describe('with JavaScript disabled', () => {
 
   test('uses the prerendered quote link and provides a contact email fallback', async ({ page, isMobile }) => {
     await page.goto('/');
+    await expect.poll(() => page.locator('#home-hero').evaluate(hero => {
+      const heading = hero.querySelector('h1')!;
+      const subheader = hero.querySelector('.hero-subheader')!;
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const visibleRight = Math.max(...Array.from(range.getClientRects(), rect => rect.right));
+      return subheader.getBoundingClientRect().right <= visibleRight + 1;
+    })).toBe(true);
     const entryPoint = isMobile ? page.locator('.hero-cta-buttons') : page.getByRole('banner');
     await entryPoint.getByRole('link', { name: quoteButton }).click();
     await expect(page).toHaveURL(/\/contact#estimate-contact$/);
@@ -424,7 +459,7 @@ test('opens About before Contact in navigation and links its story to services a
   await expect(main.locator('.about-copy strong')).toHaveText(['2012', 'Oklahoma County, OK', 'kitchen remodeling', 'bathroom remodeling', 'basement remodeling', 'Better Homes, Better Living']);
   await expect(main).toContainText("Our story began in 2012, with a commitment to quality craftsmanship and personalized service.");
   await expect(main).not.toContainText('—');
-  await expect(main.getByRole('img')).toHaveAccessibleName('Walnut kitchen island with cream cabinetry and bronze pendant lights');
+  await expect(main.getByRole('img')).toHaveAccessibleName('Completed kitchen with white cabinetry, a dark island, and pendant lighting');
   for (const [label, service] of [['kitchen remodeling', 'kitchen'], ['bathroom remodeling', 'bathroom'], ['basement remodeling', 'basement-remodeling']]) {
     await main.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp('/services/' + service + '$'));
@@ -449,11 +484,11 @@ test('redirects former flooring and basement finishing pages and shows basement 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Basement Remodeling in Oklahoma County, OK');
   await expect(page).toHaveTitle(/Basement Remodeling in Oklahoma County, OK/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /basement remodeling in Oklahoma County, OK/);
-  const ideas = page.getByRole('region', { name: 'Featured Work' });
+  const ideas = page.getByRole('region', { name: 'Our Featured Work' });
   await page.getByRole('link', { name: 'See Our Work' }).click();
   await expect(page).toHaveURL(/#featured-work$/);
   await expect(ideas).toBeInViewport();
-  for (const caption of await ideas.locator('figcaption').all()) await expect(caption).not.toHaveText(/Before|After/);
+  await expect(ideas.locator('figcaption')).toHaveCount(0);
   const photo = ideas.locator('button[tabindex="0"]');
   await photo.focus();
   await photo.press('ArrowRight');
@@ -463,7 +498,7 @@ test('redirects former flooring and basement finishing pages and shows basement 
   for (const img of await ideas.locator('figure img').all()) {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-    await expect(img).toHaveAttribute('src', /remodel-basement-/);
+    await expect(img).toHaveAttribute('src', /project-basement-/);
   }
 });
 

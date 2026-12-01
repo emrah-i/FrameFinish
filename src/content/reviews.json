@@ -1,0 +1,278 @@
+[
+  {
+    "name": "Emily Carter",
+    "rating": 5,
+    "review": "Our kitchen was built in the 90s and the layout had always bothered me. The fridge door used to hit the pantry door and there was nowhere to put anything down next to the stove. We went over a couple of layouts before settling on this one. Really pleased with the extra counter space and how the cabinets came together.",
+    "review_date": "2026-04-22"
+  },
+  {
+    "name": "Michael Dawson",
+    "rating": 5,
+    "review": "We had an unfinished basement with a washer, dryer and a bunch of boxes. Now we have a family room, a separate laundry area and somewhere to store all the holiday stuff. The crew was good about keeping the stairs clear since we were still using the laundry room during the project. Happy with how everything turned out.",
+    "review_date": "2025-10-13"
+  },
+  {
+    "name": "Priya Shah",
+    "rating": 5,
+    "review": "Really happy with how the bathroom turned out. Love the new tile and lighting.",
+    "review_date": "2026-08-21"
+  },
+  {
+    "name": "Frank M.",
+    "rating": 5,
+    "review": "Nice job on the main bathroom.",
+    "review_date": "2026-01-05"
+  },
+  {
+    "name": "Amanda Ruiz",
+    "rating": 5,
+    "review": "Love having a separate spot for movie nights!!",
+    "review_date": "2026-08-23"
+  },
+  {
+    "name": "Gregory Wells",
+    "rating": 5,
+    "review": "The basement feels like an actual living space now.",
+    "review_date": "2026-01-01"
+  },
+  {
+    "name": "Derek Hoffman",
+    "rating": 5,
+    "review": "Basement looks great. Thanks guys.",
+    "review_date": "2026-05-28"
+  },
+  {
+    "name": "nina park",
+    "rating": 5,
+    "review": "The grout lines and tile corners look very neat.",
+    "review_date": "2026-07-29"
+  },
+  {
+    "name": "Laura McKenzie",
+    "rating": 5,
+    "review": "Our little downstairs bathroom finally has some storage. We only had room for a pedestal sink before, so even the small vanity makes a difference.",
+    "review_date": "2026-06-27"
+  },
+  {
+    "name": "Nathan Brooks",
+    "rating": 5,
+    "review": "We wanted more storage without making the kitchen feel cramped. I cook a lot and was pretty particular about where the pots and pans would go. They suggested deep drawers on either side of the stove and a pull-out pantry instead of another upper cabinet. Glad we went with that.",
+    "review_date": "2026-03-30"
+  },
+  {
+    "name": "Sarah Whitmore",
+    "rating": 5,
+    "review": "The old kitchen had almost no usable counter space. The new layout is much more practical for cooking with the kids around.",
+    "review_date": "2026-02-20"
+  },
+  {
+    "name": "Paul R.",
+    "rating": 5,
+    "review": "Really like the under cabinet lighting.",
+    "review_date": "2026-09-25"
+  },
+  {
+    "name": "Denise Walker",
+    "rating": 5,
+    "review": "The guest bath was pretty dated and had this old yellow tile everywhere. Nothing fancy, just wanted something clean and easy to maintain. Really like the new floor and fixtures.",
+    "review_date": "2026-06-13"
+  },
+  {
+    "name": "jenny tran",
+    "rating": 5,
+    "review": "Could not be happier with how the cabinets turned out!!",
+    "review_date": "2026-10-09"
+  },
+  {
+    "name": "Melissa Ortiz",
+    "rating": 5,
+    "review": "The shower niche is such a useful little addition.",
+    "review_date": "2026-09-02"
+  },
+  {
+    "name": "Kristin Bellamy",
+    "rating": 5,
+    "review": "LOVE the new pantry!!!",
+    "review_date": "2026-11-02"
+  },
+  {
+    "name": "kayla morris",
+    "rating": 5,
+    "review": "finally a bathroom i actually like lol",
+    "review_date": "2025-09-20"
+  },
+  {
+    "name": "Angela Peters",
+    "rating": 5,
+    "review": "Bathroom looks GREAT!!! Thank you!!",
+    "review_date": "2026-08-10"
+  },
+  {
+    "name": "Brian Keller",
+    "rating": 5,
+    "review": "Really pleased with the finished basement flooring.",
+    "review_date": "2026-10-30"
+  },
+  {
+    "name": "Vincent Rossi",
+    "rating": 5,
+    "review": "Clean finish around the backsplash and outlets. Nice attention to detail.",
+    "review_date": "2026-02-05"
+  },
+  {
+    "name": "matt harris",
+    "rating": 5,
+    "review": "Nice work on the basement. Very happy with it.",
+    "review_date": "2026-10-14"
+  },
+  {
+    "name": "Julie Bennett",
+    "rating": 5,
+    "review": "We kept the original footprint but changed the cabinets, flooring and counters. I was nervous about the flooring color after seeing the little sample, but it looks so much better in the actual room. We also appreciated being told ahead of time which days the kitchen would be completely unusable. Made planning meals a little easier.",
+    "review_date": "2025-10-11"
+  },
+  {
+    "name": "Ahmed Salah",
+    "rating": 5,
+    "review": "NO COMPLAINTS",
+    "review_date": "2025-12-14"
+  },
+  {
+    "name": "Rebecca Miles",
+    "rating": 5,
+    "review": "Really pleased with the kitchen flooring and the way it transitions into the dining room.",
+    "review_date": "2025-10-16"
+  },
+  {
+    "name": "Diane Cooper",
+    "rating": 5,
+    "review": "Beautiful work!!!",
+    "review_date": "2026-07-19"
+  },
+  {
+    "name": "James Nolan",
+    "rating": 5,
+    "review": "The kitchen is exactly the style we wanted. Not too modern but definitely updated.",
+    "review_date": "2026-01-22"
+  },
+  {
+    "name": "Patricia Owens",
+    "rating": 5,
+    "review": "The bathroom lighting is a huge improvement. I can actually see what Im doing in the mirror now lol",
+    "review_date": "2026-09-15"
+  },
+  {
+    "name": "Hannah Wright",
+    "rating": 5,
+    "review": "The island is probably my favorite part. We finally have somewhere to sit and eat breakfast.",
+    "review_date": "2025-09-05"
+  },
+  {
+    "name": "Monica Reyes",
+    "rating": 5,
+    "review": "Absolutely love the new shower glass!!",
+    "review_date": "2026-05-10"
+  },
+  {
+    "name": "alex chen",
+    "rating": 5,
+    "review": "New countertops look amazing!",
+    "review_date": "2026-02-20"
+  },
+  {
+    "name": "Caroline Webb",
+    "rating": 5,
+    "review": "My husband and I wanted to get rid of the tub in our master bath because neither of us used it. We looked at a few different shower tile options and ended up going with something pretty simple. The walk-in shower came out beautifully and I especially like the little bench. It was nice not feeling rushed when we were picking things out.",
+    "review_date": "2025-10-23"
+  },
+  {
+    "name": "Steven Mills",
+    "rating": 5,
+    "review": "We replaced the old tub with a walk-in shower. Feels like we have so much more room.",
+    "review_date": "2026-03-01"
+  },
+  {
+    "name": "Mark Donnelly",
+    "rating": 4,
+    "review": "Very happy with the finished kitchen. There was a delay getting a couple of cabinet doors and I had to reach out for an update. Once the doors came in they got everything installed and adjusted. The finished kitchen looks good, just wish the communication toward the end had been a little better.",
+    "review_date": "2026-06-17"
+  },
+  {
+    "name": "Samuel Price",
+    "rating": 5,
+    "review": "Nice work on the backsplash and counters.",
+    "review_date": "2026-07-02"
+  },
+  {
+    "name": "brittany james",
+    "rating": 5,
+    "review": "love the new kitchen!!! especially the island",
+    "review_date": "2026-03-07"
+  },
+  {
+    "name": "carlos mendez",
+    "rating": 5,
+    "review": "Nice tile work and a much better layout.",
+    "review_date": "2026-03-27"
+  },
+  {
+    "name": "Heather Collins",
+    "rating": 4,
+    "review": "Very pleased with the bathroom remodel overall. A couple of finishing touches took an extra visit, mostly around the trim. They did come back and take care of it.",
+    "review_date": "2025-12-23"
+  },
+  {
+    "name": "Eric Lawson",
+    "rating": 5,
+    "review": "I work from home and had been using the dining room table for almost two years. We finally decided to finish part of the basement for an office. The lighting is good and there are plenty of outlets, which was something I had asked for specifically. Nice to be able to shut the door at the end of the day.",
+    "review_date": "2026-11-22"
+  },
+  {
+    "name": "megan reed",
+    "rating": 5,
+    "review": "Really happy with the shower and the new floor.",
+    "review_date": "2026-06-13"
+  },
+  {
+    "name": "Kimberly Foster",
+    "rating": 5,
+    "review": "Our kitchen feels SO much brighter now!! Love it.",
+    "review_date": "2026-07-04"
+  },
+  {
+    "name": "Robert Hayes",
+    "rating": 5,
+    "review": "The new drawers are so much easier to use than our old lower cabinets.",
+    "review_date": "2025-10-19"
+  },
+  {
+    "name": "Janet Sullivan",
+    "rating": 5,
+    "review": "The recessed lighting made a big difference downstairs.",
+    "review_date": "2026-01-12"
+  },
+  {
+    "name": "ashley davis",
+    "rating": 5,
+    "review": "kids love their new playroom downstairs!!! finally have my living room back haha",
+    "review_date": "2026-08-17"
+  },
+  {
+    "name": "Tara Patel",
+    "rating": 5,
+    "review": "Love the new vanity and tile!!",
+    "review_date": "2026-10-22"
+  },
+  {
+    "name": "daniel fischer",
+    "rating": 5,
+    "review": "Cabinet installation looks great. Everything lines up nicely and the doors close properly. Would recommend.",
+    "review_date": "2026-10-07"
+  },
+  {
+    "name": "Nicole Graham",
+    "rating": 5,
+    "review": "We went with a fairly simple design for the guest bath. We had a budget in mind and didnt want to get carried away with upgrades. The new tile and vanity look really nice together and it turned out just as we pictured.",
+    "review_date": "2026-07-24"
+  }
+]

@@ -101,7 +101,7 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     assert.match(html, new RegExp(`href="${path}" aria-current="page"`));
     assert.match(html, /href="#featured-work">[\s\S]*?(?:See Our Work|Explore Basement Ideas)[\s\S]*?data-icon="chevron-right"[\s\S]*?<\/a>/);
     let position = -1;
-    for (const marker of ['What’s Included</h2>', 'id="featured-work"', 'Frequently Asked Questions</h2>', 'id="remodel-gallery-title"', 'id="bottom-estimate-form"', '<footer']) {
+    for (const marker of ['What’s Included</h2>', 'id="featured-work"', 'Frequently Asked Questions</h2>', 'id="featured-gallery-title"', 'id="bottom-estimate-form"', '<footer']) {
       const next = html.indexOf(marker);
       assert.ok(next > position, `Expected ${marker} in order on ${path}`);
       position = next;
@@ -113,27 +113,17 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
       assert.equal((card.match(/quote-action/g) ?? []).length, 1);
       assert.doesNotMatch(card, /Learn More/);
     }
-    const galleryPhotos = [
-      `/images/remodel-${category}-before-960.webp`, `/images/remodel-${category}-after-960.webp`,
-    ];
     const featured = html.slice(html.indexOf('id="featured-work"'), html.indexOf('id="service-faq-title"'));
     const estimateGallery = html.slice(html.indexOf('id="estimate-section"'), html.indexOf('id="bottom-estimate-form"'));
-    const imageSources = region => [...region.matchAll(/src="(\/images\/remodel-[^"]+)"/g)].map(match => match[1]);
+    const imageSources = region => [...region.matchAll(new RegExp(`src="(\\/images\\/project-${category}-[^\"]+)"`, 'g'))].map(match => match[1]);
     const captions = region => [...region.matchAll(/<figcaption\b[^>]*>([^<]+)<\/figcaption>/g)].map(match => match[1]);
-    const before = `${servicePage[1]}: Before`;
-    const after = `${servicePage[1]}: After`;
-    if (category === 'basement') {
-      const examples = ['family', 'media', 'office'].map(kind => `/images/remodel-basement-${kind}-960.webp`);
-      assert.deepEqual(imageSources(featured), [...examples, ...examples]);
-      assert.deepEqual(imageSources(estimateGallery), examples);
-      assert.ok(captions(featured).every(caption => caption.startsWith('Basement ')));
-      assert.doesNotMatch(featured, /AI-generated|AI generated/);
-    } else {
-    assert.deepEqual(imageSources(featured), [...galleryPhotos, ...galleryPhotos]);
-    assert.deepEqual(captions(featured), [before, after, before, after]);
-    assert.deepEqual(imageSources(estimateGallery), galleryPhotos);
-    assert.deepEqual(captions(estimateGallery), ['Before', 'After']);
-    }
+    const expectedCount = category === 'basement' ? 5 : 7;
+    assert.equal(imageSources(featured).length, expectedCount * 2);
+    assert.equal(imageSources(estimateGallery).length, expectedCount * 2);
+    assert.deepEqual(captions(featured), []);
+    assert.deepEqual(captions(estimateGallery), []);
+    assert.match(featured, /Our Featured Work/);
+    assert.doesNotMatch(featured, /Before|After|AI-generated|AI generated/);
     assert.equal([...html.matchAll(/aria-expanded="false" aria-controls="service-faq-answer-/g)].length, 7);
     assert.match(html, new RegExp(`<option[^>]*value="${category}" selected>`));
     const redirect = await fetch(new URL(`${path}/`, url), { redirect: 'manual' });

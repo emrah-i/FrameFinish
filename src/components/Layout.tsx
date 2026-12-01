@@ -5,7 +5,6 @@ import { findServiceRoute, serviceRoutes } from '../shared/service-routes';
 import { EstimateTrigger } from './estimate/Estimate';
 import { StickyEstimate } from './estimate/StickyEstimate';
 import { Icon } from './Icon';
-import { useLocalPreviewReviews } from './LocalPreviewReviews';
 
 const navigationBeforeDropdowns = [{ label: 'Home', href: '/' }];
 
@@ -18,7 +17,7 @@ const footerNavigation = [
   { label: 'Our Services', href: '/#services' },
   { label: 'Why Choose Us', href: '/#why-choose-us' },
   { label: 'Our Process', href: '/#process' },
-  { label: 'Reviews', href: '/#customer-reviews', preview: true },
+  { label: 'Reviews', href: '/#customer-reviews' },
 ];
 
 const socialLinks = [
@@ -316,7 +315,6 @@ export function Header(props: { path: string }) {
 }
 
 export function Footer() {
-  const previewReviews = useLocalPreviewReviews();
   let bottom!: HTMLDivElement;
 
   onMount(() => {
@@ -346,7 +344,7 @@ export function Footer() {
       <div class="footer-main">
         <div class="footer-brand"><Wordmark /><p>Better Homes, Better Living</p><EstimateTrigger source="footer" class="button button-primary" /></div>
         <div class="footer-contact"><h2>Get in Touch</h2><ContactLinks /></div>
-        <div class="footer-explore"><h2>Explore</h2><ul><For each={footerNavigation.filter(item => !item.preview || previewReviews())}>{item => <li><a href={item.href}>{item.label}</a></li>}</For></ul></div>
+        <div class="footer-explore"><h2>Explore</h2><ul><For each={footerNavigation}>{item => <li><a href={item.href}>{item.label}</a></li>}</For></ul></div>
         <div class="footer-remodeling"><h2>Remodeling</h2><ul><For each={serviceRoutes}>{item => <li><a href={item.href}>{item.navLabel}</a></li>}</For></ul></div>
       </div>
       <div ref={bottom} class="footer-bottom">

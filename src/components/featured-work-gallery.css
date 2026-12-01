@@ -1,0 +1,21 @@
+.featured-gallery { min-width: 0; }
+
+@media (min-width: 901px) {
+  .estimate-section-copy,
+  .featured-gallery {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .featured-gallery > .media-carousel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .featured-gallery .media-carousel-viewport { flex: 1; min-height: 0; }
+  .featured-gallery :is(.media-carousel-track, .media-carousel-item, figure) { height: 100%; }
+  .featured-gallery figure { display: flex; flex-direction: column; }
+  .featured-gallery .gallery-photo-button { flex: 1; min-height: 0; }
+  .featured-gallery .gallery-photo-button .home-carousel-photo { height: 100%; aspect-ratio: auto; }
+}

@@ -2,7 +2,11 @@
   "businessName": "Frame & Finish Remodeling",
   "legalName": "BAIE Construction LLC",
   "url": "https://framefinishremodeling.com",
-  "googleRating": null,
+  "reviews": {
+    "googleUrl": "https://www.google.com/",
+    "facebookUrl": "https://www.facebook.com/",
+    "yelpUrl": "https://www.yelp.com/"
+  },
   "email": "sales@framefinishremodeling.com",
   "phone": "",
   "phonePlaceholder": false,
