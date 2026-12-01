@@ -20,8 +20,8 @@ export default function Service(props: { service: ServiceRoute }) {
       <Photo image={props.service.photo} priority sizes="100vw" class="hero-photo" />
       <div class="hero-copy">
         <h1 id="service-page-title">
-          {props.service.pageTitle.split(/(Harrisburg)/).map(part =>
-            part === 'Harrisburg' ? <span class="hero-city">{part}</span> : part
+          {props.service.pageTitle.split(/(Oklahoma County)/).map(part =>
+            part === 'Oklahoma County' ? <span class="hero-city">{part}</span> : part
           )}
         </h1>
         <p>{props.service.summary}</p>

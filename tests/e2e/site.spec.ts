@@ -6,27 +6,26 @@ test('shows matching business hours and accessible footer social links', async (
   const contactHours = page.getByRole('region', { name: 'Business Hours' });
   await page.clock.setFixedTime(new Date('2026-07-15T16:00:00Z'));
   await page.goto('/contact');
-  await expect(hours).toHaveText('Mon-Sat 9 AM-7 PM EDT');
-  await expect(contactHours.getByText('Eastern Daylight Time', { exact: true })).toBeVisible();
+  await expect(hours).toHaveText('Mon-Sat 9 AM-6 PM CST');
+  await expect(contactHours.getByText('Central Standard Time', { exact: true })).toBeVisible();
 
   await page.clock.setFixedTime(new Date('2026-01-15T16:00:00Z'));
   await page.goto('/contact');
   const header = page.getByRole('banner');
   const location = header.locator('.header-location');
   const phone = header.locator('.header-phone');
+  await expect(phone).toHaveCount(0);
+  await expect(header.locator('.mobile-call-action')).toHaveCount(0);
   if (isMobile) {
     await expect(location).toBeHidden();
-    await expect(phone).toBeHidden();
-    await expect(header.locator('.mobile-call-action')).toHaveAttribute('href', '/contact');
   } else {
     await expect(location).toBeVisible();
-    await expect(location).toHaveText('Camp Hill, PA');
-    await expect(phone).toBeVisible();
+    await expect(location).toHaveText('Oklahoma County, OK');
   }
-  await expect(hours).toHaveText('Mon-Sat 9 AM-7 PM EST');
+  await expect(hours).toHaveText('Mon-Sat 9 AM-6 PM CST');
   await expect(contactHours.getByRole('term')).toHaveText(['Monday-Saturday']);
-  await expect(contactHours.getByRole('definition')).toHaveText(['9 AM-7 PM']);
-  await expect(contactHours.getByText('Eastern Standard Time', { exact: true })).toBeVisible();
+  await expect(contactHours.getByRole('definition')).toHaveText(['9 AM-6 PM']);
+  await expect(contactHours.getByText('Central Standard Time', { exact: true })).toBeVisible();
 
   const footer = page.getByRole('contentinfo');
   await expect(footer.locator('.footer-social')).toHaveCSS('column-gap', '2px');
@@ -36,8 +35,8 @@ test('shows matching business hours and accessible footer social links', async (
   }
   const contact = page.getByRole('region', { name: 'Contact Information' });
   for (const section of [contact, footer]) {
-    const address = section.locator('.contact-links > span').filter({ hasText: 'Camp Hill, PA' });
-    await expect(address).toHaveText('Camp Hill, PA');
+    const address = section.locator('.contact-links > span').filter({ hasText: 'Oklahoma County, OK' });
+    await expect(address).toHaveText('Oklahoma County, OK');
     await expect(address.locator('svg[data-icon="location-dot"]')).toBeVisible();
   }
   const terms = footer.getByRole('link', { name: 'Terms and Conditions' });
@@ -83,14 +82,16 @@ test('navigates between services, contact, legal pages, and the not-found recove
   if (isMobile) await header.getByRole('button', { name: 'Open menu' }).click();
   const nav = header.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
   await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
-  await nav.getByRole('link', { name: 'Kitchen', exact: true }).click();
+  await nav.getByRole('button', { name: 'Services', exact: true }).click();
+  await nav.getByRole('link', { name: 'Kitchens', exact: true }).click();
   await expect(page).toHaveURL(/\/services\/kitchen$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Kitchen Remodeling/);
   if (isMobile) {
     await expect(nav).toBeHidden();
     await header.getByRole('button', { name: 'Open menu' }).click();
   }
-  await expect(nav.getByRole('link', { name: 'Kitchen', exact: true })).toHaveAttribute('aria-current', 'page');
+  await nav.getByRole('button', { name: 'Services', exact: true }).click();
+  await expect(nav.getByRole('link', { name: 'Kitchens', exact: true })).toHaveAttribute('aria-current', 'page');
   await nav.getByRole('link', { name: 'Contact Us' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Contact Us');
 
@@ -109,6 +110,52 @@ test('navigates between services, contact, legal pages, and the not-found recove
   await expect(page).toHaveURL(/\/services\/bathroom$/);
 });
 
+test('opens every service area from the shared dropdown and serves a localized homepage', async ({ page, isMobile, request }) => {
+  const places = ['Oklahoma City, OK', 'Bethany, OK', 'Blanchard, OK', 'Choctaw, OK', 'Del City, OK', 'Edmond, OK', 'El Reno, OK', 'Forest Park, OK', 'Guthrie, OK', 'Harrah, OK', 'Midwest City, OK', 'Moore, OK', 'Mustang, OK', 'Newcastle, OK', 'Nichols Hills, OK', 'Norman, OK', 'Piedmont, OK', 'The Village, OK', 'Tuttle, OK', 'Warr Acres, OK', 'Yukon, OK'];
+  await page.goto('/');
+  const header = page.getByRole('banner');
+  if (isMobile) await header.getByRole('button', { name: 'Open menu' }).click();
+  const nav = header.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
+  await expect(nav.locator(':scope > a, :scope > [data-dropdown] > button')).toHaveText([
+    'Home', 'Services', 'Service Areas', 'About Us', 'Contact Us',
+  ]);
+  const servicesToggle = nav.getByRole('button', { name: 'Services', exact: true });
+  await servicesToggle.click();
+  await expect(nav.locator('[data-dropdown="services"]').getByRole('link')).toHaveText(['Kitchens', 'Bathrooms', 'Basements']);
+  const toggle = nav.getByRole('button', { name: 'Service Areas', exact: true });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  if (isMobile) await toggle.tap();
+  else await toggle.press('ArrowDown');
+  await expect(servicesToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const links = nav.locator('[data-dropdown="service-areas"]').getByRole('link');
+  await expect(links).toHaveText(places);
+  if (!isMobile) await expect(links.first()).toBeFocused();
+
+  const entries = await links.evaluateAll(items => items.map(link => ({ href: link.getAttribute('href')!, label: link.textContent!.trim() })));
+  await Promise.all(entries.map(async ({ href, label }) => {
+    const response = await request.get(href);
+    expect(response.status(), href).toBe(200);
+    const html = await response.text();
+    expect(html).toContain(`Home Remodeling in ${label} | Frame &amp; Finish Home Remodeling`);
+  }));
+
+  if (!isMobile) {
+    await links.first().press('Escape');
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+  }
+  await nav.getByRole('link', { name: 'Norman, OK', exact: true }).click();
+  await expect(page).toHaveURL(/\/service-areas\/norman$/);
+  await expect(page).toHaveTitle('Home Remodeling in Norman, OK | Frame & Finish Home Remodeling');
+  const main = page.getByRole('main');
+  await expect(main.locator('.hero-eyebrow')).toHaveText('Home remodeling in Norman, OK');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Home Remodeling Experts in Norman, OK');
+  for (const id of ['services', 'why-choose-us', 'process', 'estimate-section']) {
+    await expect(main.locator(`#${id}`)).toBeVisible();
+  }
+});
+
 test('mobile menu stays in sync during rapid taps and after scrolling', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Uses the mobile touchscreen.');
   await page.clock.install();
@@ -118,19 +165,14 @@ test('mobile menu stays in sync during rapid taps and after scrolling', async ({
   const toggle = header.locator('.menu-toggle');
   const menu = header.locator('#mobile-navigation');
   const contact = header.locator('.mobile-call-action');
-  await expect(contact).toHaveText('Call Now');
-  await expect(contact).toHaveCSS('color', 'rgb(255, 255, 255)');
-  await expect(contact.locator('svg[data-icon="phone"]')).toBeVisible();
-  await expect(contact).toHaveAttribute('href', '/contact');
-  await expect(toggle).toHaveCSS('background-color', await contact.evaluate(element => getComputedStyle(element).backgroundColor));
+  await expect(contact).toHaveCount(0);
   await expect(toggle).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(toggle).toHaveCSS('border-top-width', '0px');
   await expect(menu).toHaveCSS('transition-property', 'opacity, transform, visibility');
   const bounds = (await toggle.boundingBox())!;
   const tap = () => page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   const logo = (await header.locator('.wordmark').boundingBox())!;
-  const action = (await contact.boundingBox())!;
-  expect(Math.abs(action.x + action.width / 2 - (logo.x + logo.width + bounds.x) / 2)).toBeLessThan(1);
+  expect(logo.x + logo.width).toBeLessThan(bounds.x);
 
   await tap();
   await tap();
@@ -147,7 +189,7 @@ test('mobile menu stays in sync during rapid taps and after scrolling', async ({
   await expect(menu).toHaveCSS('opacity', '1');
   await expect(menu).not.toHaveAttribute('inert', '');
   const menuWidth = (await menu.boundingBox())!.width;
-  for (const link of await menu.getByRole('link').all()) {
+  for (const link of await menu.locator(':scope > a').all()) {
     expect((await link.boundingBox())!.width).toBeCloseTo(menuWidth);
   }
   const activeLabel = menu.locator('[aria-current="page"] > span');
@@ -157,19 +199,21 @@ test('mobile menu stays in sync during rapid taps and after scrolling', async ({
       Math.abs(parseFloat(underline.width) - label.getBoundingClientRect().width) < 1 &&
       label.getBoundingClientRect().width < label.parentElement!.getBoundingClientRect().width;
   })).toBe(true);
-  const kitchen = (await menu.getByRole('link', { name: 'Kitchen' }).boundingBox())!;
+  await menu.getByRole('button', { name: 'Services', exact: true }).tap();
+  const kitchen = (await menu.getByRole('link', { name: 'Kitchens' }).boundingBox())!;
   await page.touchscreen.tap(kitchen.x + kitchen.width - 8, kitchen.y + kitchen.height / 2);
   await expect(page).toHaveURL(/\/services\/kitchen$/);
   await expect(menu).toBeHidden();
   await page.getByRole('link', { name: 'See Our Work' }).tap();
   await expect(page).toHaveURL(/#featured-work$/);
-  await expect(contact).toBeInViewport();
   await expect(toggle).toBeInViewport();
   await expect(header.locator('.sticky-estimate')).toBeHidden();
   await expect.poll(() => page.locator('#featured-work').evaluate(section =>
     section.getBoundingClientRect().top >= document.querySelector('.site-header')!.getBoundingClientRect().bottom
   )).toBe(true);
-  await contact.tap();
+  await page.clock.fastForward(300);
+  await toggle.tap();
+  await menu.getByRole('link', { name: 'Contact Us' }).tap();
   await expect(page).toHaveURL(/\/contact$/);
 });
 
@@ -334,10 +378,10 @@ test('links Explore to the homepage sections in order', async ({ page }) => {
 });
 
 
-test('uses the Harrisburg homepage title and provides project-specific timeline FAQs', async ({ page }) => {
+test('uses the Oklahoma County homepage title and provides project-specific timeline FAQs', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Home Remodeling in Harrisburg, Pennsylvania | Frame and Finish Home Remodeling');
-  await expect(page.locator('#hero-title')).toHaveText('Home Remodeling Experts in Harrisburg, PA');
+  await expect(page).toHaveTitle('Home Remodeling in Oklahoma County, OK | Frame and Finish Home Remodeling');
+  await expect(page.locator('#hero-title')).toHaveText('Home Remodeling Experts in Oklahoma County, OK');
   for (const [service, question] of [
     ['kitchen', 'How long does a kitchen remodel take?'],
     ['bathroom', 'How long does a bathroom remodel take?'],
@@ -361,10 +405,11 @@ test('uses the Harrisburg homepage title and provides project-specific timeline 
 
 test('opens About before Contact in navigation and links its story to services and contact', async ({ page, isMobile }) => {
   await page.goto('/');
+  await page.waitForLoadState('networkidle');
   const header = page.getByRole('banner');
   if (isMobile) await header.getByRole('button', { name: 'Open menu' }).click();
   const nav = header.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
-  await expect(nav.getByRole('link')).toHaveText(['Home', 'Kitchen', 'Bathroom', 'Basements', 'About Us', 'Contact Us']);
+  await expect(nav.locator(':scope > a, :scope > [data-dropdown] > button')).toHaveText(['Home', 'Services', 'Service Areas', 'About Us', 'Contact Us']);
   await nav.getByRole('link', { name: 'About Us', exact: true }).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page).toHaveTitle('About Us | Frame & Finish Home Remodeling');
@@ -375,14 +420,15 @@ test('opens About before Contact in navigation and links its story to services a
   const main = page.getByRole('main');
   await expect(main.locator('.hero')).toHaveCount(0);
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(['Our Story', 'Our Mission']);
-  await expect(main).toContainText("For over 20 years, we've helped homeowners throughout Harrisburg, Pennsylvania, and surrounding communities");
-  await expect(main.locator('.about-copy strong')).toHaveText(['Adam Blackwood', '2006', 'Harrisburg, Pennsylvania', 'kitchen remodeling', 'bathroom remodeling', 'basement remodeling', 'Better Homes, Better Living']);
-  await expect(main).toContainText("My name is Adam Blackwood, and I'm proud to carry on the foundation my father established in 2006.");
+  await expect(main).toContainText("Since then, we've helped homeowners throughout Oklahoma County, OK, and surrounding communities");
+  await expect(main.locator('.about-copy strong')).toHaveText(['2012', 'Oklahoma County, OK', 'kitchen remodeling', 'bathroom remodeling', 'basement remodeling', 'Better Homes, Better Living']);
+  await expect(main).toContainText("Our story began in 2012, with a commitment to quality craftsmanship and personalized service.");
   await expect(main).not.toContainText('—');
   await expect(main.getByRole('img')).toHaveAccessibleName('Walnut kitchen island with cream cabinetry and bronze pendant lights');
   for (const [label, service] of [['kitchen remodeling', 'kitchen'], ['bathroom remodeling', 'bathroom'], ['basement remodeling', 'basement-remodeling']]) {
     await main.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp('/services/' + service + '$'));
+    await page.waitForLoadState('networkidle');
     await page.goto('/about');
   }
   const connect = main.getByRole('link', { name: 'Connect With Us' });
@@ -400,9 +446,9 @@ test('redirects former flooring and basement finishing pages and shows basement 
     expect(response.headers().location).toBe('/services/basement-remodeling?source=legacy');
   }
   await page.goto('/services/basement-remodeling');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Basement Remodeling in Harrisburg, PA');
-  await expect(page).toHaveTitle(/Basement Remodeling in Harrisburg, PA/);
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /basement remodeling in Harrisburg, PA/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Basement Remodeling in Oklahoma County, OK');
+  await expect(page).toHaveTitle(/Basement Remodeling in Oklahoma County, OK/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /basement remodeling in Oklahoma County, OK/);
   const ideas = page.getByRole('region', { name: 'Featured Work' });
   await page.getByRole('link', { name: 'See Our Work' }).click();
   await expect(page).toHaveURL(/#featured-work$/);
@@ -415,6 +461,7 @@ test('redirects former flooring and basement finishing pages and shows basement 
   await expect(ideas.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   for (const img of await ideas.locator('figure img').all()) {
+    await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(img).toHaveAttribute('src', /remodel-basement-/);
   }
@@ -435,31 +482,46 @@ test('clears an obsolete flooring draft without losing contact details', async (
 
 
 test('organizes Contact service areas after Business Hours and omits placeholder-generation labels', async ({ page }) => {
-  for (const width of [320, 780, 1100, 1440]) {
+  const towns = ['Oklahoma City, OK', 'Bethany, OK', 'Blanchard, OK', 'Choctaw, OK', 'Del City, OK', 'Edmond, OK', 'El Reno, OK', 'Forest Park, OK', 'Guthrie, OK', 'Harrah, OK', 'Midwest City, OK', 'Moore, OK', 'Mustang, OK', 'Newcastle, OK', 'Nichols Hills, OK', 'Norman, OK', 'Piedmont, OK', 'The Village, OK', 'Tuttle, OK', 'Warr Acres, OK', 'Yukon, OK'];
+  for (const width of [320, 390, 780, 1100, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/contact');
     const details = page.locator('.contact-details');
     await expect(details.getByRole('heading', { level: 2 })).toHaveText(['Contact Information', 'Business Hours', 'Service Areas']);
-    const areas = page.getByRole('region', { name: 'Service Areas' });
-    await expect(areas.getByRole('listitem')).toHaveCount(14);
-    await expect(areas.getByRole('listitem')).toHaveText(['Boiling Springs', 'Camp Hill', 'Carlisle', 'Dillsburg', 'Enola', 'Harrisburg', 'Hershey', 'Hummelstown', 'Lemoyne', 'Linglestown', 'Mechanicsburg', 'Middletown', 'New Cumberland', 'Wormleysburg']);
+    const areas = page.locator('.contact-service-areas');
+    await expect(areas.getByRole('listitem')).toHaveText(towns);
     await expect.poll(() => areas.locator('ul').evaluate(list => {
       const items = Array.from(list.children).map(item => item.getBoundingClientRect());
-      return items.slice(0, 7).every((item, index) => item.left === items[0].left && (index === 0 || item.top > items[index - 1].top))
-        && items.slice(7).every((item, index) => item.left === items[7].left && (index === 0 || item.top > items[index + 6].top))
-        && items[7].left > items[0].left && items[7].top === items[0].top;
-    })).toBe(true);
-    const footerAreas = page.locator('.footer-service-areas');
-    await expect(footerAreas.getByRole('listitem')).toHaveText(['Boiling Springs', 'Camp Hill', 'Carlisle', 'Dillsburg', 'Enola', 'Harrisburg', 'Hershey', 'Hummelstown', 'Lemoyne', 'Linglestown', 'Mechanicsburg', 'Middletown', 'New Cumberland', 'Wormleysburg']);
-    await expect(footerAreas.locator('ul')).toHaveCSS('row-gap', '8px');
-    await expect(footerAreas.locator('ul')).toHaveCSS('column-gap', '4px');
-    await expect.poll(() => footerAreas.locator('ul').evaluate(list => {
-      const items = Array.from(list.children).map(item => item.getBoundingClientRect());
       const columns = [...new Set(items.map(item => item.left))].map(left => items.filter(item => item.left === left));
-      return columns.length === 2 &&
-        columns.every(column => column.every((item, index) => !index || item.top > column[index - 1].top));
+      const count = list.getBoundingClientRect().width >= 360 ? 3 : 2;
+      const rows = count === 3 ? 7 : 11;
+      return columns.length === count && columns.every((column, index) =>
+        column.length === Math.min(rows, 21 - index * rows) && column[0].top === items[0].top &&
+        column.every((item, row) => !row || item.top >= column[row - 1].bottom));
+    })).toBe(true);
+    await expect(page.locator('.footer-service-areas')).toHaveCount(0);
+    await expect.poll(() => page.locator('.contact-page').evaluate(main => {
+      const bounds = main.getBoundingClientRect();
+      const gutter = document.querySelector('.site-footer > .shell')!.getBoundingClientRect().left;
+      const details = main.querySelector('.contact-details')!.getBoundingClientRect();
+      const panel = main.querySelector('.contact-panel')!.getBoundingClientRect();
+      const form = main.querySelector('form')!.getBoundingClientRect();
+      const panelStyle = getComputedStyle(main.querySelector('.contact-panel')!);
+      const formFills = Math.abs(form.width - panel.width + parseFloat(panelStyle.paddingLeft) + parseFloat(panelStyle.paddingRight)) < 1;
+      const stacked = getComputedStyle(main).gridTemplateColumns.split(' ').length === 1;
+      return Math.abs(bounds.left - gutter) < 1 && Math.abs(bounds.right - innerWidth + gutter) < 1 && formFills &&
+        (stacked ? panel.top >= details.bottom && Math.abs(panel.width - bounds.width) < 1 :
+          panel.left >= details.right && Math.abs(panel.right - bounds.right) < 1);
     })).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  // Verify the switch follows list width, including the exact container breakpoint.
+  const areas = page.locator('.contact-service-areas');
+  for (const width of [359, 360, 361]) {
+    await areas.evaluate((element, width) => { element.style.width = `${width}px`; }, width);
+    await expect.poll(() => areas.locator('ul').evaluate(list =>
+      new Set(Array.from(list.children, item => item.getBoundingClientRect().left)).size
+    )).toBe(width < 360 ? 2 : 3);
   }
   for (const path of ['/', '/services/basement-remodeling']) {
     await page.goto(path);

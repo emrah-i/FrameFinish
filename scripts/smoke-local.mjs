@@ -8,6 +8,11 @@ const servicePages = [
   ['/services/bathroom', 'Bathroom Remodeling'],
   ['/services/basement-remodeling', 'Basement Remodeling'],
 ];
+const communities = [
+  'Oklahoma City', 'Bethany', 'Blanchard', 'Choctaw', 'Del City', 'Edmond', 'El Reno', 'Forest Park',
+  'Guthrie', 'Harrah', 'Midwest City', 'Moore', 'Mustang', 'Newcastle', 'Nichols Hills', 'Norman',
+  'Piedmont', 'The Village', 'Tuttle', 'Warr Acres', 'Yukon',
+].map(city => ({ city, path: `/service-areas/${city.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` }));
 const titleBrand = 'Frame &amp; Finish Home Remodeling';
 const pageTitlePrefixes = {
   '/': '',
@@ -15,9 +20,10 @@ const pageTitlePrefixes = {
   '/contact': 'Contact Us',
   '/privacy': 'Privacy Policy',
   '/terms': 'Terms and Conditions',
-  '/services/kitchen': 'Kitchen Remodeling in Harrisburg, PA',
-  '/services/bathroom': 'Bathroom Remodeling in Harrisburg, PA',
-  '/services/basement-remodeling': 'Basement Remodeling in Harrisburg, PA',
+  '/services/kitchen': 'Kitchen Remodeling in Oklahoma County, OK',
+  '/services/bathroom': 'Bathroom Remodeling in Oklahoma County, OK',
+  '/services/basement-remodeling': 'Basement Remodeling in Oklahoma County, OK',
+  ...Object.fromEntries(communities.map(({ city, path }) => [path, `Home Remodeling in ${city}, OK`])),
 };
 
 function assertPageTitles(html, title, path) {
@@ -30,7 +36,7 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
   const response = await get(path);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assertPageTitles(html, prefix ? `${prefix} | ${titleBrand}` : 'Home Remodeling in Harrisburg, Pennsylvania | Frame and Finish Home Remodeling', path);
+  assertPageTitles(html, prefix ? `${prefix} | ${titleBrand}` : 'Home Remodeling in Oklahoma County, OK | Frame and Finish Home Remodeling', path);
   assert.doesNotMatch(html, /<!--[^>]*Font Awesome/i);
   if (path === '/terms') {
     assert.match(html, /Fonticons, Inc\./);
@@ -38,16 +44,18 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     assert.ok(html.includes('href="https://creativecommons.org/licenses/by/4.0/"'));
   }
   assert.match(html, /<h1[^>]*>/);
-  assert.match(html, /class="header-location"[^>]*>[\s\S]*?Camp Hill, PA/);
-  assert.match(html, /class="header-hours"[^>]*>[\s\S]*?Mon-Sat 9 AM-7 PM<\/span>\s*<span[^>]*>Eastern Time/);
-  assert.doesNotMatch(html, /Delaware|Ohio|placeholder="43015"/);
+  assert.match(html, /class="header-location"[^>]*>[\s\S]*?Oklahoma County, OK/);
+  assert.match(html, /class="header-hours"[^>]*>[\s\S]*?Mon-Sat 9 AM-6 PM<\/span>\s*<span[^>]*>CST/);
+  assert.doesNotMatch(html, /Pittsburgh|Pennsylvania|placeholder="17101"/);
+  assert.doesNotMatch(html, /href="tel:|Call Now|740-555-0142|\(614\) 555-0142/);
   assert.doesNotMatch(html, /\(placeholder\)/);
   assert.equal(response.headers.has('Set-Cookie'), false);
   for (const field of html.match(/<input\b[^>]*\btype="tel"[^>]*>/g) ?? []) {
-    assert.ok(field.includes('placeholder="(614) 555-0142"'), `Expected a local phone placeholder on ${path}`);
+    assert.ok(field.includes('placeholder="(405) 555-0142"'), `Expected a local phone placeholder on ${path}`);
   }
   const servicePage = servicePages.find(([servicePath]) => servicePath === path);
-  if (path === '/' || servicePage) {
+  const community = communities.find(item => item.path === path);
+  if (path === '/' || servicePage || community) {
     assert.equal((html.match(/id="sticky-estimate-form"/g) ?? []).length, 1);
     assert.match(html, /class="sticky-estimate" hidden/);
     const heroActions = html.match(/class="hero-cta-buttons">([\s\S]*?)<\/div>/)?.[1] ?? '';
@@ -57,9 +65,9 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     assert.doesNotMatch(html, /id="sticky-estimate-form"/);
   }
   if (path === '/') {
-    assert.match(html, /<h1[^>]*>Home Remodeling<br\s*\/?>\s*Experts in <span[^>]*class="hero-city">Harrisburg<\/span>, PA<\/h1>/);
-    assert.match(html, /<h2[^>]*id="services-title"[^>]*>[\s\S]*?Remodeling <span[^>]*class="pencil-underline">Since 2006<\/span>/);
-    assert.match(html, /<meta name="description" content="[^"]*Harrisburg, PA/);
+    assert.match(html, /<h1[^>]*>Home Remodeling Experts<br\s*\/?>\s*in <span[^>]*class="hero-city">Oklahoma County<\/span>[\s\S]*?, OK[\s\S]*?<\/h1>/);
+    assert.match(html, /<h2[^>]*id="services-title"[^>]*>[\s\S]*?Remodeling <span[^>]*class="pencil-underline">Since 2012<\/span>/);
+    assert.match(html, /<meta name="description" content="[^"]*Oklahoma County, OK/);
     assert.ok(html.includes('Planning a kitchen, bathroom, or basement update? Tell us about your project and get a free quote.'));
     assert.match(html, /href="#why-choose-us">[\s\S]*?See Our Work[\s\S]*?data-icon="chevron-right"[\s\S]*?<\/a>/);
     assert.match(html, /<section\b[^>]*\bid="why-choose-us"/);
@@ -68,19 +76,27 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     }
   }
   if (path === '/contact') {
-    assert.match(html, /<p>Eastern Time<\/p>[\s\S]*?<dt>Monday-Saturday<\/dt><dd>9 AM-7 PM<\/dd>/);
+    assert.match(html, /<p>Central Standard Time<\/p>[\s\S]*?<dt>Monday-Saturday<\/dt><dd>9 AM-6 PM<\/dd>/);
+  }
+  if (community) {
+    assert.match(html, new RegExp(`Home remodeling in ${community.city}, OK`));
+    assert.match(html, new RegExp(`<span[^>]*class="hero-city">${community.city}<\\/span>`));
+    assert.match(html, new RegExp(`<meta name="description" content="[^"]*${community.city}, OK`));
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    assert.equal(new URL(canonical).pathname, path);
+    assert.match(html, new RegExp(`href="${path}" aria-current="page"`));
   }
   if (servicePage) {
     assert.equal((html.match(/id="hero-estimate-form"/g) ?? []).length, 1);
-    const title = `${servicePage[1]} in Harrisburg, PA`;
+    const title = `${servicePage[1]} in Oklahoma County, OK`;
     const category = path.endsWith('/basement-remodeling') ? 'basement' : path.split('/').at(-1);
     const heading = html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? '';
     assert.equal(heading.replace(/<[^>]+>/g, ''), title);
-    assert.match(heading, /<span[^>]*class="hero-city">Harrisburg<\/span>/);
+    assert.match(heading, /<span[^>]*class="hero-city">Oklahoma County<\/span>/);
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.equal(new URL(canonical).pathname, path);
     const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
-    assert.match(description ?? '', /Harrisburg, PA\b/);
+    assert.match(description ?? '', /Oklahoma County, OK\b/);
     serviceDescriptions.add(description);
     assert.match(html, new RegExp(`href="${path}" aria-current="page"`));
     assert.match(html, /href="#featured-work">[\s\S]*?(?:See Our Work|Explore Basement Ideas)[\s\S]*?data-icon="chevron-right"[\s\S]*?<\/a>/);

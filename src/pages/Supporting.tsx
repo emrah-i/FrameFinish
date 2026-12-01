@@ -1,10 +1,9 @@
 import { For, Show } from 'solid-js';
-import { ContactLinks, ServiceAreaList, useBusinessHoursTimeZone } from '../components/Layout';
+import { ContactLinks, ServiceAreaList } from '../components/Layout';
 import { ContactForm } from '../components/estimate/Estimate';
 import { site } from '../shared/content';
 
 export function Contact() {
-  const timeZoneLabel = useBusinessHoursTimeZone('long');
   return <main id="main-content" tabindex="-1" class="shell support-page contact-page" data-reveal-group="" data-reveal-children="">
     <section class="contact-details" aria-labelledby="contact-title">
       <h1 id="contact-title">Contact Us</h1>
@@ -14,14 +13,14 @@ export function Contact() {
       </section>
       <section class="contact-hours" aria-labelledby="contact-hours-title">
         <h2 id="contact-hours-title">Business Hours</h2>
-        <p>{timeZoneLabel()}</p>
+        <p>{site.businessHoursTimeZone}</p>
         <dl>
           <For each={Object.entries(site.businessHours)}>{([day, hours]) => <div><dt>{day}</dt><dd>{hours}</dd></div>}</For>
         </dl>
       </section>
       <section class="contact-service-areas" aria-labelledby="contact-areas-title">
         <h2 id="contact-areas-title">Service Areas</h2>
-        <ServiceAreaList alphabetical />
+        <ServiceAreaList />
       </section>
     </section>
     <section id="estimate-contact" class="contact-panel rounded" aria-label="Contact form">

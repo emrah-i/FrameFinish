@@ -6,9 +6,9 @@ export function serviceHref(id: string) {
 
 const serviceDetails = {
   kitchen: {
-    navLabel: 'Kitchen',
-    pageTitle: 'Kitchen Remodeling in Harrisburg, PA',
-    metaDescription: 'Plan a kitchen remodel in Harrisburg, PA, with custom cabinetry, new countertops, lighting coordination, and layout changes. Request a free quote.',
+    navLabel: 'Kitchens',
+    pageTitle: 'Kitchen Remodeling in Oklahoma County, OK',
+    metaDescription: 'Plan a kitchen remodel in Oklahoma County, OK, with custom cabinetry, new countertops, lighting coordination, and layout changes. Request a free quote.',
     summary: 'Plan a kitchen remodel around the way you cook, gather, and move through your home.',
     highlights: [
       { title: 'Custom Kitchen Design and Layout Planning', description: 'Plan where you prep, cook, and clean up, and make room for how people move through the kitchen.' },
@@ -29,9 +29,9 @@ const serviceDetails = {
     ],
   },
   bathroom: {
-    navLabel: 'Bathroom',
-    pageTitle: 'Bathroom Remodeling in Harrisburg, PA',
-    metaDescription: 'Explore bathroom remodeling in Harrisburg, PA, including custom layouts, vanity cabinetry, shower remodels, and tub-to-shower conversions.',
+    navLabel: 'Bathrooms',
+    pageTitle: 'Bathroom Remodeling in Oklahoma County, OK',
+    metaDescription: 'Explore bathroom remodeling in Oklahoma County, OK, including custom layouts, vanity cabinetry, shower remodels, and tub-to-shower conversions.',
     summary: 'Plan a bathroom update for easier routines, more useful storage, and the finishes you want.',
     highlights: [
       { title: 'Custom Bathroom Remodel and Layout Planning', description: 'Plan fixture placement, storage, and clearances around how you use the bathroom each day.' },
@@ -53,8 +53,8 @@ const serviceDetails = {
   },
   basement: {
     navLabel: 'Basements',
-    pageTitle: 'Basement Remodeling in Harrisburg, PA',
-    metaDescription: 'Plan basement remodeling in Harrisburg, PA, with practical layouts, walls, ceilings, lighting, storage, and flooring. Request a free quote.',
+    pageTitle: 'Basement Remodeling in Oklahoma County, OK',
+    metaDescription: 'Plan basement remodeling in Oklahoma County, OK, with practical layouts, walls, ceilings, lighting, storage, and flooring. Request a free quote.',
     summary: 'Turn your unfinished basement into space for relaxing, working, or spending time together.',
     highlights: [
       { title: 'Layout and Framing', description: 'Plan room divisions and frame the space around how you want to use your basement.' },

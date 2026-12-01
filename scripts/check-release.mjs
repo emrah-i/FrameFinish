@@ -22,9 +22,23 @@ if (issues.length) {
   console.error(['Production setup is incomplete.', ...issues.map(issue => `- ${issue}`)].join('\n'));
   process.exit(1);
 }
-const homepage = await read('dist/client/index.html');
+const [homepage, robots, sitemap] = await Promise.all([
+  read('dist/client/index.html'),
+  read('dist/client/robots.txt'),
+  read('dist/client/sitemap.xml'),
+]);
 assert.equal(homepage.includes('noindex, nofollow'), Boolean(site.coverageProvisional), 'The built homepage has stale robots settings. Rebuild before deploying.');
 assert.ok(homepage.includes(`rel="canonical" href="${canonical.origin}/"`), 'The built canonical URL is stale. Rebuild before deploying.');
+assert.doesNotMatch(homepage, /href="tel:|Call Now|740-555-0142|\(614\) 555-0142/, 'The built homepage exposes paused phone UI.');
+
+if (!site.coverageProvisional) {
+  assert.match(robots, /^Sitemap: /m, 'The production robots file must advertise the sitemap.');
+  assert.doesNotMatch(robots, /^Disallow: \/$/m, 'The production robots file blocks indexing.');
+  for (const location of site.serviceAreas.flatMap(area => area.locations ?? [])) {
+    const slug = location.city.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    assert.ok(sitemap.includes(`<loc>${canonical.origin}/service-areas/${slug}</loc>`), `Missing ${location.city} from the sitemap.`);
+  }
+}
 
 if (site.coverageProvisional) {
   console.warn('Warning: The site is not indexable while coverageProvisional is enabled.');

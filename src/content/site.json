@@ -5,17 +5,18 @@
   "googleRating": null,
   "email": "sales@framefinishremodeling.com",
   "phone": "",
-  "phonePlaceholder": true,
-  "address": "Camp Hill, PA",
+  "phonePlaceholder": false,
+  "address": "Oklahoma County, OK",
   "businessHours": {
-    "Monday-Saturday": "9 AM-7 PM"
+    "Monday-Saturday": "9 AM-6 PM"
   },
-  "businessHoursTimeZone": "Eastern Time",
-  "coverageProvisional": true,
+  "businessHoursTimeZone": "Central Standard Time",
+  "businessHoursTimeZoneShort": "CST",
+  "coverageProvisional": false,
   "turnstileSiteKey": "",
   "serviceAreas": [
     {
-      "name": "Harrisburg, PA",
+      "name": "Oklahoma County, OK",
       "services": [
         "kitchen",
         "bathroom",
@@ -23,46 +24,88 @@
       ],
       "locations": [
         {
-          "city": "Harrisburg"
+          "city": "Oklahoma City",
+          "state": "OK"
         },
         {
-          "city": "Mechanicsburg"
+          "city": "Bethany",
+          "state": "OK"
         },
         {
-          "city": "Camp Hill"
+          "city": "Blanchard",
+          "state": "OK"
         },
         {
-          "city": "Carlisle"
+          "city": "Choctaw",
+          "state": "OK"
         },
         {
-          "city": "Hershey"
+          "city": "Del City",
+          "state": "OK"
         },
         {
-          "city": "Hummelstown"
+          "city": "Edmond",
+          "state": "OK"
         },
         {
-          "city": "Enola"
+          "city": "El Reno",
+          "state": "OK"
         },
         {
-          "city": "New Cumberland"
+          "city": "Forest Park",
+          "state": "OK"
         },
         {
-          "city": "Lemoyne"
+          "city": "Guthrie",
+          "state": "OK"
         },
         {
-          "city": "Wormleysburg"
+          "city": "Harrah",
+          "state": "OK"
         },
         {
-          "city": "Boiling Springs"
+          "city": "Midwest City",
+          "state": "OK"
         },
         {
-          "city": "Linglestown"
+          "city": "Moore",
+          "state": "OK"
         },
         {
-          "city": "Dillsburg"
+          "city": "Mustang",
+          "state": "OK"
         },
         {
-          "city": "Middletown"
+          "city": "Newcastle",
+          "state": "OK"
+        },
+        {
+          "city": "Nichols Hills",
+          "state": "OK"
+        },
+        {
+          "city": "Norman",
+          "state": "OK"
+        },
+        {
+          "city": "Piedmont",
+          "state": "OK"
+        },
+        {
+          "city": "The Village",
+          "state": "OK"
+        },
+        {
+          "city": "Tuttle",
+          "state": "OK"
+        },
+        {
+          "city": "Warr Acres",
+          "state": "OK"
+        },
+        {
+          "city": "Yukon",
+          "state": "OK"
         }
       ]
     }

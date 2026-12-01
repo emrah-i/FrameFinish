@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js';
-import { displayedCategories, photos } from '../shared/content';
+import { displayedCategories, photos, site } from '../shared/content';
 import { findServiceRoute, serviceHref } from '../shared/service-routes';
 import { EstimateTrigger, QuoteLabel } from '../components/estimate/Estimate';
 import EstimateSection from '../components/estimate/EstimateSection';
@@ -13,13 +13,19 @@ import BeforeAfterGallery from '../components/BeforeAfterGallery';
 import LocalPreviewReviews from '../components/LocalPreviewReviews';
 import ProcessTimeline from '../components/ProcessTimeline';
 
-export default function Home() {
+export default function Home(props: { location?: string } = {}) {
+  const location = () => props.location ?? site.serviceAreas[0]?.name ?? 'Oklahoma County, OK';
+  const isCommunityPage = () => Boolean(props.location);
+  const place = () => location().split(/,\s*/, 1)[0];
+  const state = () => location().slice(place().length);
+
   return <main id="main-content" class="home-page" tabindex="-1">
     <section id="home-hero" class="hero home-hero quote-form-hero hero-wide-copy" aria-labelledby="hero-title" data-reveal-group="" data-reveal-children="">
       <Photo image={photos.kitchen} priority sizes="100vw" class="hero-photo" />
       <div class="hero-copy">
-        <h1 id="hero-title">Home Remodeling<br /> Experts in <span class="hero-city">Harrisburg</span>, PA</h1>
-        <p>Planning a kitchen, bathroom, or basement update? Tell us about your project and get a free quote.</p>
+        <p class="hero-eyebrow">{isCommunityPage() ? `Home remodeling in ${location()}` : 'Home remodeling across Oklahoma County'}</p>
+        <h1 id="hero-title">Home Remodeling Experts<br /> in <span class="hero-city">{place()}</span>{state()}</h1>
+        <p class="hero-subheader">Planning a kitchen, bathroom, or basement update? Tell us about your project and get a free quote.</p>
         <HeroActions workHref="#why-choose-us" />
       </div>
       <HeroEstimate />
@@ -27,7 +33,7 @@ export default function Home() {
 
     <section id="services" class="home-services" aria-labelledby="services-title">
       <div class="section shell">
-        <SectionHeading id="services-title" title={<>Remodeling <span class="pencil-underline">Since 2006</span></>} />
+        <SectionHeading id="services-title" title={<>Remodeling <span class="pencil-underline">Since 2012</span></>} />
         <div class="service-grid">
           <For each={displayedCategories}>{item => <article id={item.id} class="service-card rounded" data-reveal-group="">
             <Photo image={item.photo} sizes="(max-width: 800px) 92vw, 31vw" />

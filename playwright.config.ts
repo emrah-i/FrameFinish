@@ -15,7 +15,8 @@ export default defineConfig({
     // An explicit empty env file keeps Wrangler from loading local credentials.
     command: `npm run build:preview && npm run dev:worker -- --ip 127.0.0.1 --port ${port} --inspector-port 0 --show-interactive-dev-session=false --env-file /dev/null --persist-to .wrangler/browser-tests --assets dist/browser-tests/client`,
     url: `${baseURL}/api/health`,
-    reuseExistingServer: false,
+    timeout: 180_000,
+    reuseExistingServer: process.env.FRAME_FINISH_REUSE_SERVER === '1',
     env: {
       FRAME_FINISH_BROWSER_TEST: '1',
       CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false',

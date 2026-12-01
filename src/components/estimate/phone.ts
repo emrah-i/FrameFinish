@@ -1,4 +1,4 @@
-export const phonePlaceholder = '(614) 555-0142';
+export const phonePlaceholder = '(405) 555-0142';
 
 const prefix = '+1 (';
 const phoneLength = 10;

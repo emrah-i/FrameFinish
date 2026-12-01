@@ -1,14 +1,15 @@
-import { createSignal, For, onCleanup, onMount, Show } from 'solid-js';
+import { createEffect, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { site } from '../shared/content';
+import { communityRoutes, findCommunityRoute } from '../shared/service-areas';
 import { findServiceRoute, serviceRoutes } from '../shared/service-routes';
 import { EstimateTrigger } from './estimate/Estimate';
 import { StickyEstimate } from './estimate/StickyEstimate';
 import { Icon } from './Icon';
 import { useLocalPreviewReviews } from './LocalPreviewReviews';
 
-const navigation = [
-  { label: 'Home', href: '/' },
-  ...serviceRoutes.map(service => ({ label: service.navLabel, href: service.href })),
+const navigationBeforeDropdowns = [{ label: 'Home', href: '/' }];
+
+const navigationAfterDropdowns = [
   { label: 'About Us', href: '/about' },
   { label: 'Contact Us', href: '/contact' },
 ];
@@ -26,15 +27,13 @@ const socialLinks = [
   { name: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/' },
 ] as const;
 
-const locations = site.serviceAreas.flatMap(area => area.locations ?? [{ city: area.name, state: undefined }]);
 const primaryArea = site.serviceAreas[0];
 const companyPhone = site.phone || (site.phonePlaceholder ? '740-555-0142' : '');
 const companyPhoneHref = site.phone && !site.phonePlaceholder ? `tel:${site.phone.replace(/[^+\d]/g, '')}` : undefined;
 
-export function ServiceAreaList(props: { alphabetical?: boolean }) {
-  const items = props.alphabetical ? [...locations].sort((a, b) => a.city.localeCompare(b.city)) : locations;
-  return <ul role="list"><For each={items}>{location =>
-    <li>{location.city}{location.state && `, ${location.state}`}</li>
+export function ServiceAreaList() {
+  return <ul role="list"><For each={communityRoutes}>{community =>
+    <li><a href={community.href}>{community.label}</a></li>
   }</For></ul>;
 }
 
@@ -59,44 +58,123 @@ function HeaderLocation() {
   </Show>;
 }
 
-function HeaderHours(props: { timeZone: string }) {
+function HeaderHours() {
   return <span class="header-hours">
     <Icon name="clock" size={16} />
     <span>
       <span>{`Mon-Sat ${site.businessHours['Monday-Saturday']}`}</span>{' '}
-      <span>{props.timeZone}</span>
+      <span>{site.businessHoursTimeZoneShort}</span>
     </span>
   </span>;
 }
 
 export function ContactLinks(props: { details?: boolean }) {
   return <div class="contact-links">
+    {/* Business phone is paused until a permanent number is available.
     <CompanyPhone linkPlaceholder={!props.details} />
+    */}
     <Show when={site.email}>
       <Show when={props.details} fallback={<a href={`mailto:${site.email}`}><Icon name="mail" /><span>{site.email}</span></a>}>
         <span><Icon name="mail" />{site.email}</span>
       </Show>
     </Show>
-    <span><Icon name="pin" />{site.address || 'Camp Hill, PA'}</span>
+    <span><Icon name="pin" />{site.address || 'Oklahoma County, OK'}</span>
   </div>;
 }
 
-export function useBusinessHoursTimeZone(timeZoneName: 'short' | 'long' = 'short') {
-  const [timeZoneLabel, setTimeZoneLabel] = createSignal(site.businessHoursTimeZone);
-  onMount(() => {
-    const formatter = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName });
-    const name = formatter.formatToParts(new Date()).find(part => part.type === 'timeZoneName');
-    if (name) setTimeZoneLabel(name.value);
+type NavigationItem = { href: string; label: string };
+type DropdownId = 'services' | 'service-areas';
+
+function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visible?: boolean; onNavigate?: () => void }) {
+  const [openDropdown, setOpenDropdown] = createSignal<DropdownId>();
+  const dropdowns: Partial<Record<DropdownId, HTMLDivElement>> = {};
+  const triggers: Partial<Record<DropdownId, HTMLButtonElement>> = {};
+  const panels: Partial<Record<DropdownId, HTMLDivElement>> = {};
+  const lastDropdownActivation: Record<DropdownId, number> = { services: -Infinity, 'service-areas': -Infinity };
+
+  createEffect(() => {
+    if (props.variant === 'mobile' && !props.visible) {
+      setOpenDropdown();
+      lastDropdownActivation.services = -Infinity;
+      lastDropdownActivation['service-areas'] = -Infinity;
+    }
   });
-  return timeZoneLabel;
+
+  onMount(() => {
+    function closeOutside(event: PointerEvent | FocusEvent) {
+      const open = openDropdown();
+      const dropdown = open && dropdowns[open];
+      if (!open || !dropdown || !(event.target instanceof Node) || dropdown.contains(event.target)) return;
+      if (dropdown.closest('nav')?.contains(event.target)) return;
+      lastDropdownActivation[open] = -Infinity;
+      setOpenDropdown();
+    }
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    onCleanup(() => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    });
+  });
+
+  function toggleDropdown(id: DropdownId) {
+    const now = performance.now();
+    if (now - lastDropdownActivation[id] < 300) return;
+    lastDropdownActivation[id] = now;
+    setOpenDropdown(open => open === id ? undefined : id);
+  }
+
+  function NavLink(link: NavigationItem) {
+    return <a class="navigation-link" href={link.href} aria-current={props.path === link.href ? 'page' : undefined}
+      onClick={props.onNavigate}><span>{link.label}</span></a>;
+  }
+
+  function Dropdown(dropdownProps: { id: DropdownId; label: string; items: NavigationItem[]; current: boolean }) {
+    const panelId = `${props.variant}-${dropdownProps.id}-menu`;
+    const isOpen = () => openDropdown() === dropdownProps.id;
+    return <div ref={element => { dropdowns[dropdownProps.id] = element; }} class="nav-dropdown" data-dropdown={dropdownProps.id} onKeyDown={event => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      event.stopPropagation();
+      lastDropdownActivation[dropdownProps.id] = -Infinity;
+      setOpenDropdown();
+      triggers[dropdownProps.id]?.focus({ preventScroll: true });
+    }}>
+      <button ref={element => { triggers[dropdownProps.id] = element; }} class="navigation-link nav-dropdown-toggle" type="button"
+        aria-expanded={isOpen()} aria-controls={panelId} data-current={dropdownProps.current ? '' : undefined}
+        onClick={() => toggleDropdown(dropdownProps.id)} onKeyDown={event => {
+          if (event.key !== 'ArrowDown') return;
+          event.preventDefault();
+          setOpenDropdown(dropdownProps.id);
+          queueMicrotask(() => panels[dropdownProps.id]?.querySelector<HTMLAnchorElement>('a')?.focus());
+        }}>
+        <span class="nav-dropdown-label">{dropdownProps.label}</span><span class="services-chevron"><Icon name="chevron-right" size={12} /></span>
+      </button>
+      <div ref={element => { panels[dropdownProps.id] = element; }} id={panelId} class="nav-dropdown-panel" hidden={!isOpen()}>
+        <For each={dropdownProps.items}>{item =>
+          <a href={item.href} aria-current={props.path === item.href ? 'page' : undefined}
+            onClick={() => { setOpenDropdown(); props.onNavigate?.(); }}>{item.label}</a>
+        }</For>
+      </div>
+    </div>;
+  }
+
+  return <>
+    <For each={navigationBeforeDropdowns}>{item => <NavLink {...item} />}</For>
+    <Dropdown id="services" label="Services"
+      items={serviceRoutes.map(service => ({ label: service.navLabel, href: service.href }))}
+      current={serviceRoutes.some(service => service.href === props.path)} />
+    <Dropdown id="service-areas" label="Service Areas"
+      items={communityRoutes.map(community => ({ label: community.label, href: community.href }))}
+      current={communityRoutes.some(community => community.href === props.path)} />
+    <For each={navigationAfterDropdowns}>{item => <NavLink {...item} />}</For>
+  </>;
 }
 
 export function Header(props: { path: string }) {
   const [menu, setMenu] = createSignal(false);
   const [pastHero, setPastHero] = createSignal(false);
-  const timeZoneLabel = useBusinessHoursTimeZone();
   const category = () => findServiceRoute(props.path)?.id;
-  const hasQuoteHero = () => props.path === '/' || !!category();
+  const hasQuoteHero = () => props.path === '/' || !!category() || !!findCommunityRoute(props.path);
   let header!: HTMLElement;
   let contactStrip!: HTMLDivElement;
   let navRow!: HTMLDivElement;
@@ -111,21 +189,35 @@ export function Header(props: { path: string }) {
   }
 
   onMount(() => {
-    const desktop = window.matchMedia('(min-width: 861px)');
+    const desktop = window.matchMedia('(min-width: 1100px)');
     let lastFocusedLink: HTMLAnchorElement | undefined;
+    let lastFocusWasSticky = false;
     const trackFocus = (event: FocusEvent) => {
       lastFocusedLink = event.target instanceof Element
         ? event.target.closest<HTMLAnchorElement>('.mobile-nav a') ?? undefined
         : undefined;
+      lastFocusWasSticky = event.target instanceof Element && !!event.target.closest('.sticky-estimate');
     };
     const resetMobileMenu = () => {
-      if (!desktop.matches || !menu()) return;
+      if (!desktop.matches) {
+        if (lastFocusWasSticky) {
+          lastFocusWasSticky = false;
+          header.querySelector<HTMLElement>('.wordmark')?.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (!menu()) return;
       // The breakpoint can hide the focused link before this listener runs.
       const focused = lastFocusedLink;
       setMenu(false);
       if (focused) {
-        Array.from(header.querySelectorAll<HTMLAnchorElement>('.desktop-nav a'))
-          .find(link => link.href === focused.href)?.focus({ preventScroll: true });
+        const dropdown = serviceRoutes.some(service => service.href === focused.pathname)
+          ? 'services'
+          : communityRoutes.some(community => community.href === focused.pathname) ? 'service-areas' : undefined;
+        const target = dropdown
+          ? header.querySelector<HTMLButtonElement>(`.desktop-nav [data-dropdown="${dropdown}"] > button`)
+          : Array.from(header.querySelectorAll<HTMLAnchorElement>('.desktop-nav > a')).find(link => link.href === focused.href);
+        target?.focus({ preventScroll: true });
       }
     };
     document.addEventListener('focusin', trackFocus);
@@ -147,7 +239,7 @@ export function Header(props: { path: string }) {
       const next = contactStrip.offsetHeight > 0 && hero.getBoundingClientRect().bottom <= expandedBottom + 72;
       const focused = document.activeElement;
       if (focused instanceof HTMLElement && focused.closest('.sticky-estimate') && !focused.getClientRects().length) {
-        const fallback = Array.from(header.querySelectorAll<HTMLElement>('.header-actions a.header-phone, .menu-toggle, .wordmark'))
+        const fallback = Array.from(header.querySelectorAll<HTMLElement>('.wordmark, .menu-toggle'))
           .find(target => target.getClientRects().length);
         fallback?.focus({ preventScroll: true });
       }
@@ -155,13 +247,10 @@ export function Header(props: { path: string }) {
       setPastHero(next);
       if (next && focused?.closest('.header-estimate')) {
         const stickyActions = header.querySelectorAll<HTMLElement>('.sticky-estimate-form button[type="submit"], .sticky-estimate-compact a');
-        const target = menu() ? menuButton : Array.from(stickyActions).find(action => action.getClientRects().length) ?? header.querySelector<HTMLElement>('.header-actions a.header-phone');
+        const target = menu() ? menuButton : Array.from(stickyActions).find(action => action.getClientRects().length) ?? menuButton;
         target?.focus({ preventScroll: true });
       } else if (!next && focused?.closest('.sticky-estimate')) {
         header.querySelector<HTMLElement>('.header-estimate')?.focus({ preventScroll: true });
-      } else if (focused?.matches('a.header-phone')) {
-        const selector = next ? '.header-actions a.header-phone' : '.contact-strip a.header-phone';
-        header.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
       }
     };
     const scheduleUpdate = () => { frame ??= requestAnimationFrame(update); };
@@ -186,16 +275,20 @@ export function Header(props: { path: string }) {
     <div ref={contactStrip} class="contact-strip">
       <div class="shell contact-strip-inner">
         <HeaderLocation />
-        <HeaderHours timeZone={timeZoneLabel()} />
+        <HeaderHours />
+        {/* Business phone is paused until a permanent number is available.
         <CompanyPhone class="header-phone" />
+        */}
       </div>
     </div>
     <div ref={navRow} class="shell header-inner">
       <Wordmark />
       <nav aria-label="Main navigation" class="desktop-nav">
-        <For each={navigation}>{item => <a class="navigation-link" href={item.href} aria-current={props.path === item.href ? 'page' : undefined}>{item.label}</a>}</For>
+        <HeaderLinks path={props.path} variant="desktop" />
       </nav>
+      {/* Call Now is paused until a permanent number is available.
       <a class="mobile-call-action button rounded" href={companyPhoneHref ?? '/contact'}><Icon name="phone" size={16} />Call Now</a>
+      */}
       <div class="header-actions">
         <EstimateTrigger source="header" class="button button-primary header-estimate" prefill={() => {
           const serviceCategory = category();
@@ -203,18 +296,20 @@ export function Header(props: { path: string }) {
         }} onOpen={() => setMenu(false)} />
         <Show when={pastHero()}>
           <div class="header-contact">
+            {/* Business phone is paused until a permanent number is available.
             <span class="header-contact-phone">
               <CompanyPhone class="header-phone" />
               <Show when={companyPhone}><span class="header-hours-divider" aria-hidden="true">/</span></Show>
             </span>
-            <HeaderHours timeZone={timeZoneLabel()} />
+            */}
+            <HeaderHours />
           </div>
         </Show>
         <button ref={menuButton} class="menu-toggle rounded" type="button" aria-label={menu() ? 'Close menu' : 'Open menu'} aria-expanded={menu()} aria-controls="mobile-navigation" onClick={toggleMenu}><Icon name={menu() ? 'close' : 'menu'} /></button>
       </div>
     </div>
     <nav id="mobile-navigation" class="mobile-nav shell" aria-label="Mobile navigation" data-open={menu() ? '' : undefined} inert={!menu()}>
-      <For each={navigation}>{item => <a class="navigation-link" href={item.href} aria-current={props.path === item.href ? 'page' : undefined} onClick={() => setMenu(false)}><span>{item.label}</span></a>}</For>
+      <HeaderLinks path={props.path} variant="mobile" visible={menu()} onNavigate={() => setMenu(false)} />
     </nav>
     <Show when={hasQuoteHero()}><StickyEstimate visible={pastHero()} category={category()} /></Show>
   </header>;
@@ -250,10 +345,9 @@ export function Footer() {
     <div class="shell" data-reveal-group="" data-reveal-children="">
       <div class="footer-main">
         <div class="footer-brand"><Wordmark /><p>Better Homes, Better Living</p><EstimateTrigger source="footer" class="button button-primary" /></div>
-        <div class="footer-service-areas"><h2>Service Areas</h2><ServiceAreaList alphabetical /></div>
+        <div class="footer-contact"><h2>Get in Touch</h2><ContactLinks /></div>
         <div class="footer-explore"><h2>Explore</h2><ul><For each={footerNavigation.filter(item => !item.preview || previewReviews())}>{item => <li><a href={item.href}>{item.label}</a></li>}</For></ul></div>
         <div class="footer-remodeling"><h2>Remodeling</h2><ul><For each={serviceRoutes}>{item => <li><a href={item.href}>{item.navLabel}</a></li>}</For></ul></div>
-        <div class="footer-contact"><h2>Get in Touch</h2><ContactLinks /></div>
       </div>
       <div ref={bottom} class="footer-bottom">
         <span>© {new Date().getUTCFullYear()} {site.legalName || site.businessName}</span>
