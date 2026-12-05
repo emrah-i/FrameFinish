@@ -38,13 +38,11 @@ a.header-phone { text-decoration: none; }
   text-decoration: none;
 }
 
-.site-header .desktop-nav .navigation-link:not(.nav-dropdown-toggle)::after,
-.site-header .desktop-nav .nav-dropdown-toggle::after,
-.site-header .mobile-nav .navigation-link:not(.nav-dropdown-toggle) > span:first-child::after,
-.site-header .mobile-nav .nav-dropdown-label::after {
+.site-header .navigation-link > span:first-child { position: relative; }
+.site-header .navigation-link > span:first-child::after {
   position: absolute;
   right: 0;
-  bottom: 7px;
+  bottom: 0;
   left: 0;
   height: 2px;
   background: var(--color-orange);
@@ -54,12 +52,7 @@ a.header-phone { text-decoration: none; }
   transition: transform var(--animation-duration) ease-out;
 }
 
-.site-header .desktop-nav .nav-dropdown-toggle::after { right: 18px; }
-
-.site-header .desktop-nav .navigation-link:not(.nav-dropdown-toggle):is(:hover, :focus-visible, [aria-current="page"])::after,
-.site-header .desktop-nav .nav-dropdown-toggle:is(:hover, :focus-visible, [data-current], [aria-expanded="true"])::after,
-.site-header .mobile-nav .navigation-link:not(.nav-dropdown-toggle):is(:hover, :focus-visible, [aria-current="page"]) > span:first-child::after,
-.site-header .mobile-nav .nav-dropdown-toggle:is(:hover, :focus-visible, [data-current], [aria-expanded="true"]) .nav-dropdown-label::after {
+.site-header .navigation-link:is(:hover, :focus-visible, [aria-current="page"], [data-current], [aria-expanded="true"]) > span:first-child::after {
   transform: scaleX(1);
 }
 
@@ -179,8 +172,6 @@ a.header-phone { text-decoration: none; }
   .site-header .mobile-nav .nav-dropdown-panel a { min-width: 0; min-height: 40px; padding: 8px 12px; overflow-wrap: anywhere; }
   .site-header .mobile-nav .nav-dropdown-panel a:is(:hover, :focus-visible, [aria-current="page"]) { background: #ffffff14; }
   .site-header .mobile-nav .nav-dropdown-panel a:focus-visible { outline-color: white; }
-  .site-header .mobile-nav .navigation-link > span:first-child { position: relative; }
-  .site-header .mobile-nav .navigation-link > span:first-child::after { bottom: -3px; }
   .site-header .mobile-nav a:focus-visible { outline-offset: -2px; }
   .hero-city::after { bottom: calc(.07em - 7px); }
   @media (prefers-reduced-motion: reduce) {

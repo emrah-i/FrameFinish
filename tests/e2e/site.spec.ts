@@ -76,6 +76,21 @@ test('shows matching business hours and accessible footer social links', async (
   }
 });
 
+test('matches navbar underline spacing to the footer', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const header = page.getByRole('banner');
+  if (isMobile) await header.getByRole('button', { name: 'Open menu' }).click();
+  const navigation = header.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
+  expect(await navigation.locator('.navigation-link > span:first-child').evaluateAll(labels => {
+    const footerLink = document.querySelector<HTMLElement>('.footer-main li a')!;
+    const footerThickness = parseFloat(getComputedStyle(footerLink).backgroundSize.split(' ')[1]);
+    return labels.every(label => {
+      const underline = getComputedStyle(label, '::after');
+      return Math.abs(-parseFloat(underline.bottom) - parseFloat(underline.height) + footerThickness) < .01;
+    });
+  })).toBe(true);
+});
+
 test('navigates between services, contact, legal pages, and the not-found recovery link', async ({ page, isMobile }) => {
   await page.goto('/');
   const header = page.getByRole('banner');

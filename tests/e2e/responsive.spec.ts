@@ -678,21 +678,9 @@ test('keeps service dropdowns usable and fully expanded on desktop', async ({ pa
     const chevron = toggle.querySelector('.services-chevron')!;
     return getComputedStyle(label).color === getComputedStyle(chevron).color;
   })).toBe(true);
-  await expect.poll(() => servicesToggle.evaluate(toggle => getComputedStyle(toggle, '::after').transform)).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  await expect.poll(() => servicesLabel.evaluate(label => getComputedStyle(label, '::after').transform)).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
   await servicesToggle.click();
-  await expect.poll(() => servicesToggle.evaluate(toggle => getComputedStyle(toggle, '::after').transform)).toBe('matrix(1, 0, 0, 1, 0, 0)');
-  expect(await desktop.evaluate(nav => {
-    const standard = nav.querySelector<HTMLElement>('a.navigation-link')!;
-    const dropdown = nav.querySelector<HTMLElement>('.nav-dropdown-toggle')!;
-    const standardText = standard.querySelector('span')!.getBoundingClientRect();
-    const dropdownText = dropdown.querySelector('.nav-dropdown-label')!.getBoundingClientRect();
-    const gap = (element: HTMLElement, textBottom: number) => {
-      const box = element.getBoundingClientRect();
-      const underline = getComputedStyle(element, '::after');
-      return box.bottom - parseFloat(underline.bottom) - parseFloat(underline.height) - textBottom;
-    };
-    return Math.abs(gap(standard, standardText.bottom) - gap(dropdown, dropdownText.bottom));
-  })).toBeLessThan(.01);
+  await expect.poll(() => servicesLabel.evaluate(label => getComputedStyle(label, '::after').transform)).toBe('matrix(1, 0, 0, 1, 0, 0)');
   const servicesPanel = desktop.locator('#desktop-services-menu');
   await expect(servicesPanel.getByRole('link')).toHaveText(['Kitchens', 'Bathrooms', 'Basements']);
   await expect(servicesPanel).toHaveCSS('overflow-y', 'visible');
