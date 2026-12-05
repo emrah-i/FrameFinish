@@ -39,7 +39,9 @@ a.header-phone { text-decoration: none; }
 }
 
 .site-header .desktop-nav .navigation-link:not(.nav-dropdown-toggle)::after,
-.site-header .mobile-nav .navigation-link:not(.nav-dropdown-toggle) > span:first-child::after {
+.site-header .desktop-nav .nav-dropdown-toggle::after,
+.site-header .mobile-nav .navigation-link:not(.nav-dropdown-toggle) > span:first-child::after,
+.site-header .mobile-nav .nav-dropdown-label::after {
   position: absolute;
   right: 0;
   bottom: 7px;
@@ -52,18 +54,17 @@ a.header-phone { text-decoration: none; }
   transition: transform var(--animation-duration) ease-out;
 }
 
+.site-header .desktop-nav .nav-dropdown-toggle::after { right: 18px; }
+
 .site-header .desktop-nav .navigation-link:not(.nav-dropdown-toggle):is(:hover, :focus-visible, [aria-current="page"])::after,
-.site-header .mobile-nav .navigation-link:not(.nav-dropdown-toggle):is(:hover, :focus-visible, [aria-current="page"]) > span:first-child::after {
+.site-header .desktop-nav .nav-dropdown-toggle:is(:hover, :focus-visible, [data-current], [aria-expanded="true"])::after,
+.site-header .mobile-nav .navigation-link:not(.nav-dropdown-toggle):is(:hover, :focus-visible, [aria-current="page"]) > span:first-child::after,
+.site-header .mobile-nav .nav-dropdown-toggle:is(:hover, :focus-visible, [data-current], [aria-expanded="true"]) .nav-dropdown-label::after {
   transform: scaleX(1);
 }
 
 .nav-dropdown { position: relative; }
 .nav-dropdown-toggle { justify-content: space-between; gap: 6px; padding: 0; cursor: pointer; }
-.nav-dropdown-label {
-  background: linear-gradient(var(--color-orange), var(--color-orange)) left bottom / 0% 2px no-repeat;
-  transition: background-size var(--animation-duration) ease-out;
-}
-.nav-dropdown-toggle:is(:hover, :focus-visible, [data-current], [aria-expanded="true"]) .nav-dropdown-label { background-size: 100% 2px; }
 .services-chevron { display: grid; flex: none; place-items: center; color: currentColor; transform: rotate(90deg); transition: transform var(--animation-duration) ease; }
 .nav-dropdown-toggle[aria-expanded="true"] .services-chevron { transform: rotate(270deg); }
 .nav-dropdown-panel {
