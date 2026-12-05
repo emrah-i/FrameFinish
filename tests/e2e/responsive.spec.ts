@@ -901,3 +901,23 @@ test('uses the full homepage hero width and keeps service heroes at two-thirds o
     }
   }
 });
+
+test('caps homepage and community heroes on tall desktop viewports', async ({ page }) => {
+  for (const path of ['/', '/service-areas/norman']) {
+    for (const height of [900, 964, 1100, 1400]) {
+      await page.setViewportSize({ width: 1440, height });
+      await page.goto(path);
+      const hero = page.locator('#home-hero');
+      const heroBox = (await hero.boundingBox())!;
+      const formBox = (await hero.locator('.hero-estimate').boundingBox())!;
+      const expectedHeight = Math.min(height - 116, 860);
+      expect(heroBox.height, `${path} at ${height}px viewport height`).toBeCloseTo(expectedHeight, 1);
+      expect(formBox.y, `${path} form top at ${height}px`).toBeGreaterThanOrEqual(heroBox.y);
+      expect(formBox.y + formBox.height, `${path} form bottom at ${height}px`)
+        .toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
+      await expect.poll(() => hero.locator('.hero-photo').evaluate(image =>
+        Math.abs(image.getBoundingClientRect().height - image.closest('.hero')!.getBoundingClientRect().height)
+      )).toBeLessThan(1);
+    }
+  }
+});

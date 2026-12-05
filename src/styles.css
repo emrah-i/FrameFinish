@@ -316,7 +316,7 @@ a.header-phone:is(:hover, :focus-visible) > span,
 
 @media (min-width: 1024px) {
   :root { --quote-form-width: 540px; }
-  .home-hero { min-height: calc(100svh - var(--header-height) - var(--contact-strip-height)); }
+  .home-hero { min-height: min(calc(100svh - var(--header-height) - var(--contact-strip-height)), 860px); }
   .quote-form-hero { grid-template-columns: minmax(0, 1fr) var(--quote-form-width); column-gap: clamp(20px, 4vw, 64px); padding-block: 12px; }
   .quote-form-hero.hero-wide-copy { column-gap: clamp(20px, 3.25vw, 54px); }
   .home-hero.hero-wide-copy { column-gap: 2.5rem; }
