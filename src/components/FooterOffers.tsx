@@ -48,8 +48,8 @@ export default function FooterOffers() {
       <EstimateTrigger source={firstProjectOfferSource} class="button button-primary">Claim Offer</EstimateTrigger>
     </div>
     <div>
-      <h2>{referralHeadline}</h2>
-      <p>{referralTagline}</p>
+      <h2>Refer a Friend</h2>
+      <p>{referralHeadline}</p>
       <a ref={referralTrigger} class="button button-primary quote-action rounded" href={contactForm} aria-haspopup="dialog" onClick={event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || typeof referralDialog.showModal !== 'function') return;
         event.preventDefault();

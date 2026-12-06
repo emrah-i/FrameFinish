@@ -818,24 +818,26 @@ test('moves focus out of the sticky banner when resizing below 1100px', async ({
 
 test('aligns footer groups and keeps its bottom strip together on tablets', async ({ page }) => {
   await page.goto('/');
-  const widths = [320, 390, 540, 541, 620, 625, 699, 700, 701, 740, 759, 760, 800, 825, 830, 950, 1000, 1099, 1100, 1440];
+  const widths = [320, 390, 540, 541, 620, 625, 699, 700, 701, 740, 759, 760, 800, 825, 830, 850, 950, 1000, 1099, 1100, 1440];
   for (const width of [...widths, ...[...widths].reverse()]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(page.locator('.footer-main h2')).toHaveText(['Get in Touch', 'Explore', 'Remodeling']);
+    await expect(page.locator('.footer-main > div > h2')).toHaveText(['Get in Touch', 'Explore', 'Remodeling']);
     await expect(page.locator('.footer-service-areas')).toHaveCount(0);
     await expect.poll(() => page.locator('.footer-main').evaluate(footer => {
       const bounds = footer.getBoundingClientRect();
-      const [brand, contact, explore, remodeling] = Array.from(footer.children, child => child.getBoundingClientRect());
-      const boxes = [brand, contact, explore, remodeling];
+      const [brand, contact, explore, remodeling, offers] = Array.from(footer.children, child => child.getBoundingClientRect());
+      const boxes = [brand, contact, explore, remodeling, offers];
       const inside = boxes.every(box => box.left >= bounds.left - 1 && box.right <= bounds.right + 1);
       const separate = boxes.every((box, index) => boxes.slice(index + 1).every(other =>
         box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top));
       if (!inside || !separate) return false;
       if (innerWidth >= 1100) return boxes.every(box => box.top === brand.top) &&
-        brand.right <= explore.left && explore.right <= remodeling.left && remodeling.right <= contact.left;
-      if (innerWidth > 700) return brand.top === contact.top && brand.right <= contact.left &&
-        explore.top === remodeling.top && explore.right <= remodeling.left && brand.bottom <= explore.top;
-      return brand.bottom <= contact.top && contact.bottom <= explore.top && explore.bottom <= remodeling.top &&
+        brand.right <= explore.left && explore.right <= remodeling.left && remodeling.right <= contact.left && contact.right <= offers.left;
+      if (innerWidth > 700 && bounds.width >= 760) return brand.top === offers.top && brand.right <= offers.left &&
+        explore.top === remodeling.top && explore.top === contact.top && remodeling.right <= contact.left && offers.bottom <= contact.top;
+      if (innerWidth > 700) return explore.top === remodeling.top && explore.right <= remodeling.left &&
+        contact.top === offers.top && contact.right <= offers.left && brand.bottom <= explore.top && remodeling.bottom <= offers.top;
+      return brand.bottom <= contact.top && contact.bottom <= explore.top && explore.bottom <= remodeling.top && remodeling.bottom <= offers.top &&
         boxes.every(box => Math.abs(box.width - bounds.width) < 1);
     })).toBe(true);
     await expect(page.locator('.footer-bottom')).toHaveCSS('gap', '16px');

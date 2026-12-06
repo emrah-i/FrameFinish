@@ -408,13 +408,15 @@ test('keeps policy authorization and shows informational notices outside the sti
 });
 
 
-test('links Explore to the homepage sections in order', async ({ page }) => {
+test('links footer Explore to the homepage sections and supporting pages in order', async ({ page }) => {
   const labels = ['Our Services', 'Why Choose Us', 'Our Process', 'Reviews'];
   const anchors = ['services', 'why-choose-us', 'process', 'customer-reviews'];
+  const pages = [['About Us', '/about'], ['Contact Us', '/contact']];
+  const explore = page.getByRole('contentinfo').locator('.footer-explore');
+  await page.goto('/services/kitchen');
+  await expect(explore.getByRole('link')).toHaveText([...labels, ...pages.map(([label]) => label)]);
+
   for (let index = 0; index < labels.length; index++) {
-    await page.goto('/services/kitchen');
-    const explore = page.getByRole('contentinfo').getByRole('heading', { name: 'Explore' }).locator('..');
-    await expect(explore.getByRole('link')).toHaveText(labels);
     await explore.getByRole('link', { name: labels[index], exact: true }).click();
     await expect(page).toHaveURL(new RegExp('/#' + anchors[index] + '$'));
     const section = page.locator('#' + anchors[index]);
@@ -424,6 +426,14 @@ test('links Explore to the homepage sections in order', async ({ page }) => {
       const bottom = sticky?.getBoundingClientRect().bottom ?? document.querySelector('.site-header')!.getBoundingClientRect().bottom;
       return element.getBoundingClientRect().top >= bottom - 1;
     })).toBe(true);
+    await page.goto('/services/kitchen');
+  }
+
+  for (const [label, path] of pages) {
+    await explore.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole('main').getByRole('heading', { name: label, level: 1 })).toBeVisible();
+    await page.goto('/services/kitchen');
   }
 });
 

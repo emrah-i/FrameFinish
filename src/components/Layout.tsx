@@ -19,6 +19,7 @@ const footerNavigation = [
   { label: 'Why Choose Us', href: '/#why-choose-us' },
   { label: 'Our Process', href: '/#process' },
   { label: 'Reviews', href: '/#customer-reviews' },
+  ...navigationAfterDropdowns,
 ];
 
 const socialLinks = [
@@ -343,12 +344,16 @@ export function Footer() {
   return <footer class="site-footer">
     <div class="shell" data-reveal-group="" data-reveal-children="">
       <div class="footer-main">
-        <div class="footer-brand"><Wordmark /><p>Better Homes, Better Living</p><EstimateTrigger source="footer" class="button button-primary" /></div>
+        <div class="footer-brand">
+          <Wordmark />
+          <p>Better Homes,<br /> Better Living</p>
+          <EstimateTrigger source="footer" class="button button-primary" />
+        </div>
         <div class="footer-contact"><h2>Get in Touch</h2><ContactLinks /></div>
         <div class="footer-explore"><h2>Explore</h2><ul><For each={footerNavigation}>{item => <li><a href={item.href}>{item.label}</a></li>}</For></ul></div>
         <div class="footer-remodeling"><h2>Remodeling</h2><ul><For each={serviceRoutes}>{item => <li><a href={item.href}>{item.navLabel}</a></li>}</For></ul></div>
+        <FooterOffers />
       </div>
-      <FooterOffers />
       <div ref={bottom} class="footer-bottom">
         <span>© {new Date().getUTCFullYear()} {site.legalName || site.businessName}</span>
         <div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a></div>

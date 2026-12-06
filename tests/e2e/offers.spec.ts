@@ -22,13 +22,15 @@ test('shows both footer offers and sends the $500 offer source with a quote', as
   const offers = page.getByRole('region', { name: 'Special offers' });
   const claim = offers.getByRole('link', { name: 'Claim Offer' });
   const referral = offers.getByRole('link', { name: 'Refer a Friend' });
-  await expect(offers.getByRole('heading')).toHaveText(['$500 OFF', 'Give $250, Get $250']);
-  await expect(offers).toContainText('Good Neighbors. Great Rewards.');
+  await expect(offers.getByRole('heading')).toHaveText(['$500 OFF', 'Refer a Friend']);
+  await expect(offers.getByRole('paragraph').and(offers.getByText('Give $250, Get $250', { exact: true }))).toBeVisible();
+  const tagline = page.getByRole('contentinfo').locator('.footer-brand p');
+  expect(await tagline.innerText()).toBe('Better Homes,\nBetter Living');
   for (const width of browserName === 'chromium' && !isMobile ? [320, 700, 701, 768, 1440] : []) {
     await page.setViewportSize({ width, height: 900 });
     const cards = await offers.locator(':scope > div').evaluateAll(elements => elements.map(element => element.getBoundingClientRect()));
-    if (width <= 700) expect(cards[1].top).toBeGreaterThan(cards[0].bottom);
-    else expect(cards[1].top).toBe(cards[0].top);
+    expect(cards[1].top).toBeGreaterThan(cards[0].bottom);
+    expect((await claim.boundingBox())?.width).toBe((await referral.boundingBox())?.width);
     await expect.poll(() => offers.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   }
   await claim.click();
