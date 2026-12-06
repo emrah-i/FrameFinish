@@ -818,7 +818,7 @@ test('moves focus out of the sticky banner when resizing below 1100px', async ({
 
 test('aligns footer groups and keeps its bottom strip together on tablets', async ({ page }) => {
   await page.goto('/');
-  const widths = [320, 390, 540, 541, 620, 625, 700, 759, 760, 800, 825, 830, 950, 1000, 1099, 1100, 1440];
+  const widths = [320, 390, 540, 541, 620, 625, 699, 700, 701, 740, 759, 760, 800, 825, 830, 950, 1000, 1099, 1100, 1440];
   for (const width of [...widths, ...[...widths].reverse()]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.footer-main h2')).toHaveText(['Get in Touch', 'Explore', 'Remodeling']);
@@ -833,7 +833,7 @@ test('aligns footer groups and keeps its bottom strip together on tablets', asyn
       if (!inside || !separate) return false;
       if (innerWidth >= 1100) return boxes.every(box => box.top === brand.top) &&
         brand.right <= explore.left && explore.right <= remodeling.left && remodeling.right <= contact.left;
-      if (bounds.width >= 496) return brand.top === contact.top && brand.right <= contact.left &&
+      if (innerWidth > 700) return brand.top === contact.top && brand.right <= contact.left &&
         explore.top === remodeling.top && explore.right <= remodeling.left && brand.bottom <= explore.top;
       return brand.bottom <= contact.top && contact.bottom <= explore.top && explore.bottom <= remodeling.top &&
         boxes.every(box => Math.abs(box.width - bounds.width) < 1);
@@ -855,7 +855,7 @@ test('aligns footer groups and keeps its bottom strip together on tablets', asyn
         rows.set(center, [...(rows.get(center) ?? []), box]);
       }
       const bounds = strip.getBoundingClientRect();
-      if (innerWidth === 320 && rows.size !== 3 || innerWidth === 541 && rows.size !== 2) return false;
+      if (innerWidth <= 700 && rows.size !== 3) return false;
       const lines = Array.from(rows.values());
       return lines.every((row, index) => {
         if (index && Math.min(...row.map(box => box.top)) - Math.max(...lines[index - 1].map(box => box.bottom)) < 15.5) return false;
@@ -866,6 +866,22 @@ test('aligns footer groups and keeps its bottom strip together on tablets', asyn
       });
     })).toBe(true);
     await expectNoPageOverflow(page);
+  }
+});
+
+test('keeps both hero actions on one row around the 700px breakpoint', async ({ page }) => {
+  for (const path of ['/', '/services/kitchen', '/services/bathroom', '/services/basement-remodeling', '/service-areas/norman']) {
+    await page.goto(path);
+    const actions = page.locator('.hero-cta-buttons');
+    for (const width of [699, 700, 701, 710, 720, 730, 740, 741]) {
+      await page.setViewportSize({ width, height: 900 });
+      const sameRow = await actions.evaluate(group => {
+        const bounds = group.getBoundingClientRect();
+        const [first, second] = [...group.children].map(button => button.getBoundingClientRect());
+        return Math.abs(first.top - second.top) < 1 && first.right <= second.left && second.right <= bounds.right + 1;
+      });
+      expect(sameRow, `${path} at ${width}px`).toBe(true);
+    }
   }
 });
 

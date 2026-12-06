@@ -1,6 +1,6 @@
 import { disclosureVersion, displayedCategories, marketingConsentVersion } from './content';
 
-export const estimateSources = ['header', 'hero', 'services', 'banner', 'sticky', 'inline', 'footer', 'contact'] as const;
+export const estimateSources = ['header', 'hero', 'services', 'banner', 'sticky', 'inline', 'footer', 'contact', 'first-project-offer'] as const;
 export type EstimateSource = typeof estimateSources[number];
 export const estimateFormIds = {
   hero: 'hero-estimate-form',

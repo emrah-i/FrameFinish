@@ -1,0 +1,44 @@
+dialog.offer-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(60rem, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--color-warm-white);
+  color: var(--color-charcoal);
+  box-shadow: 0 20px 72px #0005;
+}
+.offer-dialog::backdrop { background: #181614ad; }
+.offer-dialog-layout { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+.offer-dialog-summary, .offer-dialog-content { min-width: 0; padding: clamp(18px, 3.25vw, 40px); }
+.offer-dialog-summary { display: grid; align-content: center; gap: 8px; background: var(--color-charcoal); color: white; }
+.offer-dialog-amount { color: var(--color-orange); font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700; line-height: 1; white-space: nowrap; }
+.offer-dialog-summary p { font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 700; line-height: 1.15; }
+.offer-dialog-content { display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 1rem .75rem; }
+dialog.offer-dialog .dialog-head { align-items: center; margin: 0; }
+.offer-dialog .dialog-head h2 { font-size: clamp(1.4rem, 3.5vw, 1.9rem); }
+.offer-dialog .dialog-close { border: 0; }
+.offer-dialog .dialog-close:hover { background: #e2ded5; }
+.site-footer .offer-dialog :focus-visible { outline-color: var(--color-charcoal); }
+.offer-dialog-content .button { display: flex; width: 100%; }
+.offer-dialog-dismiss { display: block; min-height: 40px; margin: 4px auto 0; padding-inline: 8px; font-size: .94rem; font-weight: 700; }
+
+@media (max-width: 46rem) {
+  dialog.offer-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .offer-dialog-layout { grid-template-columns: minmax(0, 1fr); }
+  .offer-dialog-summary { display: none; }
+  .offer-dialog-content { padding: 12px 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .offer-dialog[open] { animation: project-offer-enter 180ms ease-out both; }
+  .offer-dialog[open]::backdrop { animation: project-offer-fade-in 180ms ease-out both; }
+  .offer-dialog[data-offer-closing][open], .offer-dialog[data-offer-closing][open]::backdrop { animation: project-offer-fade-out 150ms ease-in both; }
+}
+@keyframes project-offer-enter { from { opacity: 0; transform: translateY(6px); } }
+@keyframes project-offer-fade-in { from { opacity: 0; } }
+@keyframes project-offer-fade-out { to { opacity: 0; } }

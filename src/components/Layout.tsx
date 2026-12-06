@@ -4,6 +4,7 @@ import { communityRoutes, findCommunityRoute } from '../shared/service-areas';
 import { findServiceRoute, serviceRoutes } from '../shared/service-routes';
 import { EstimateTrigger } from './estimate/Estimate';
 import { StickyEstimate } from './estimate/StickyEstimate';
+import FooterOffers from './FooterOffers';
 import { Icon } from './Icon';
 
 const navigationBeforeDropdowns = [{ label: 'Home', href: '/' }];
@@ -347,6 +348,7 @@ export function Footer() {
         <div class="footer-explore"><h2>Explore</h2><ul><For each={footerNavigation}>{item => <li><a href={item.href}>{item.label}</a></li>}</For></ul></div>
         <div class="footer-remodeling"><h2>Remodeling</h2><ul><For each={serviceRoutes}>{item => <li><a href={item.href}>{item.navLabel}</a></li>}</For></ul></div>
       </div>
+      <FooterOffers />
       <div ref={bottom} class="footer-bottom">
         <span>© {new Date().getUTCFullYear()} {site.legalName || site.businessName}</span>
         <div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a></div>

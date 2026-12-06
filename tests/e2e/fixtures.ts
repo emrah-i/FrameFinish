@@ -31,9 +31,15 @@ export async function expectInvalid(field: Locator, guidance: RegExp) {
   await expect(field).toHaveAccessibleDescription(guidance);
 }
 
-export const test = base.extend<{ browserChecks: void }>({
-  browserChecks: [async ({ context }, use) => {
+export const test = base.extend<{ autoOffer: boolean; browserChecks: void }>({
+  autoOffer: [false, { option: true }],
+  browserChecks: [async ({ context, autoOffer }, use) => {
     const errors: Error[] = [];
+    if (!autoOffer) await context.addInitScript(() => {
+      if (window === window.top && location.origin !== 'null') {
+        sessionStorage.setItem('frame-finish.first-project-offer-shown', 'true');
+      }
+    });
     const watch = (page: Page) => page.on('pageerror', error => errors.push(error));
     context.on('page', watch);
     context.pages().forEach(watch);

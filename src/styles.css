@@ -194,6 +194,8 @@ textarea { resize: vertical; }
 .footer-contact { grid-area: contact; }
 .footer-explore { grid-area: explore; }
 .footer-remodeling { grid-area: remodeling; }
+.footer-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 30px; padding-top: 24px; border-top: 1px solid #4a4641; }
+.footer-offers > div { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: 8px; }
 .footer-brand .wordmark img { width: 224px; }
 .footer-brand p { margin-block: 14px 24px; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .footer-main h2 { font-size: 1rem; letter-spacing: 0; margin-bottom: 10px; }
@@ -207,14 +209,15 @@ textarea { resize: vertical; }
 :is(.site-footer, .contact-page) .contact-links svg { color: var(--color-orange); }
 .site-footer .contact-links a[href^="mailto:"] { white-space: nowrap; }
 .footer-main .contact-links { font-size: .91rem; }
-:is(.footer-main li a, .footer-bottom a:not(.footer-social a), .site-footer .contact-links a > span, a.header-phone > span, .about-copy a:not(.button)) {
+:is(.footer-main li a, .footer-bottom a:not(.footer-social a), .site-footer .contact-links a > span, a.header-phone > span, .about-copy a:not(.button), .legal-page a, .contact-service-areas a, .offer-dialog-dismiss > span) {
   background: linear-gradient(var(--color-orange), var(--color-orange)) left bottom / 0% 2px no-repeat;
   transition: background-size var(--animation-duration) ease-out;
 }
 :is(.footer-main li a, .footer-bottom a:not(.footer-social a)):is(:hover, :focus-visible),
 .site-footer .contact-links a:is(:hover, :focus-visible) > span,
 a.header-phone:is(:hover, :focus-visible) > span,
-.about-copy a:not(.button):is(:hover, :focus-visible) { background-size: 100% 2px; }
+button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
+:is(.about-copy a:not(.button), .legal-page a, .contact-service-areas a):is(:hover, :focus-visible) { background-size: 100% 2px; }
 .footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; white-space: nowrap; gap: 16px; margin-top: 30px; border-top: 1px solid #4a4641; padding-top: 18px; color: #e1ddd4; font-size: .83rem; }
 .footer-bottom div { display: flex; gap: 16px; }
 .footer-bottom .footer-social { gap: 2px; }
@@ -222,7 +225,7 @@ a.header-phone:is(:hover, :focus-visible) > span,
 .footer-social a:is(:hover, :focus-visible) { color: var(--color-orange); }
 .support-page { max-width: 760px; padding-block: 72px; min-height: 48vh; }
 .legal-page { max-width: none; }
-.legal-page a { text-decoration: underline; overflow-wrap: anywhere; }
+.legal-page a { font-weight: 700; overflow-wrap: anywhere; }
 .support-page h1 { font-size: clamp(2.45rem, 5vw, 4rem); font-weight: 680; }
 .support-page h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-top: 30px; }
 .support-page p, .support-page .contact-links, .support-page .button { margin-top: 14px; }
@@ -234,7 +237,7 @@ a.header-phone:is(:hover, :focus-visible) > span,
 .about-copy { min-width: 0; }
 .about-copy > .button { display: flex; margin-inline-start: auto; }
 .about-copy > section:first-child h2 { margin-top: 0; }
-.about-copy a:not(.button) { text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.about-copy a:not(.button), .legal-page a, .contact-service-areas a { text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .contact-details > section { margin-top: 24px; }
 .contact-details h2 { margin: 0 0 8px; font-size: 1.15rem; letter-spacing: normal; }
 .contact-service-areas { container: service-areas / inline-size; }
@@ -339,9 +342,6 @@ a.header-phone:is(:hover, :focus-visible) > span,
   .quote-form-hero .hero-estimate { display: none; }
   .quote-form-hero .hero-copy { width: 100%; }
   .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "brand contact" "explore remodeling"; row-gap: 28px; }
-  @container footer (width < 496px) {
-    .footer-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "contact" "explore" "remodeling"; }
-  }
 }
 @media (min-width: 701px) and (max-width: 1099px) {
   .hero.quote-form-hero { min-height: clamp(620px, 52vw, 860px); }
@@ -374,11 +374,18 @@ a.header-phone:is(:hover, :focus-visible) > span,
   .section { padding-block: 52px; }
 }
 @media (max-width: 700px) {
+  .footer-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "contact" "explore" "remodeling"; }
+  .footer-offers { grid-template-columns: minmax(0, 1fr); }
+  .footer-bottom { flex-direction: column; }
   :root { --quote-form-width: 490px; }
   .quote-form-hero { grid-template-columns: minmax(0, 1fr); padding: 0 var(--page-gutter) 28px; min-height: auto; row-gap: 2px; }
   .quote-form-hero .hero-copy { padding-inline: 0; }
   .quote-form-hero .hero-photo { position: absolute; height: 100%; object-position: 57% 50%; }
   .quote-form-hero::before { display: block; background: linear-gradient(180deg, #171410e8, #17141085 55%, #171410b3); }
+}
+@media (min-width: 700px) and (max-width: 740px) {
+  .quote-form-hero .hero-cta-buttons { flex-wrap: nowrap; gap: 12px; }
+  .quote-form-hero .hero-cta-buttons .button { padding-inline: 8px; white-space: nowrap; }
 }
 @media (max-width: 620px) {
   :root { --page-gutter: 18px; }

@@ -13,6 +13,7 @@ const sources: Record<EstimateSource, string> = {
   services: 'Service estimate',
   footer: 'Footer estimate button',
   contact: 'Contact page estimate button',
+  'first-project-offer': '$500 off first home remodeling project',
 };
 
 export async function sendEstimateEmails(env: Env, data: EstimateRequest, coverage: 'covered' | 'review') {

@@ -2,13 +2,14 @@ import { createContext, createEffect, createSignal, For, onCleanup, onMount, Sho
 import { disclosureVersion, displayedCategories, marketingConsentText, marketingConsentVersion, site } from '../../shared/content';
 import { descriptionLimit, estimateFormIds, normalizeFields, validateFields, zipPlaceholder, type EstimateFields, type EstimateSource, type FieldErrors } from '../../shared/estimates';
 import { Icon } from '../Icon';
+import { closeOfferDialog, closeOnOfferBackdrop, dismissProjectOffer, firstProjectOfferAmount, firstProjectOfferHeadline, firstProjectOfferSource } from '../../lib/project-offer';
 import FieldErrorTooltip from './FieldErrorTooltip';
 import { FormDraftProvider, useFormDraft } from './form-draft';
 import { phonePlaceholder, rememberPhoneEdit, updatePhoneInput } from './phone';
 import { loadTurnstile } from './Turnstile';
 
 type ProjectPrefill = Partial<Pick<EstimateFields, 'category'>>;
-type OpenEstimate = (opener: HTMLElement, source: EstimateSource, prefill?: ProjectPrefill) => boolean;
+type OpenEstimate = (opener: HTMLElement | undefined, source: EstimateSource, prefill?: ProjectPrefill, focusName?: boolean) => boolean;
 const EstimateContext = createContext<OpenEstimate>();
 
 export function useEstimate() {
@@ -52,16 +53,19 @@ const fieldConfig = [
   { name: 'zip', label: 'ZIP Code', type: 'text', autocomplete: 'postal-code', maxlength: 5, placeholder: zipPlaceholder },
 ] as const;
 
+const contactNotice = 'We’ll use the information you provide to contact you by phone or email about your inquiry.';
+
 type Receipt = { reference?: string; preview?: boolean };
 type EstimateResponse = Receipt & { message?: string; fields?: FieldErrors; refreshToken?: boolean };
 type FormControls = {
-  prepare: (source: EstimateSource, prefill?: ProjectPrefill) => void;
+  prepare: (source: EstimateSource, prefill?: ProjectPrefill) => EstimateSource;
   close: () => void;
 };
 type ModalForm = {
   isOpen: () => boolean;
   close: () => void;
   register: (controls: FormControls) => void;
+  isProjectOffer: () => boolean;
 };
 
 export function EstimateForm(props: { prefix: string; modal?: ModalForm; contact?: boolean; category?: string; variant?: 'hero' | 'sticky' }) {
@@ -132,13 +136,14 @@ export function EstimateForm(props: { prefix: string; modal?: ModalForm; contact
   onCleanup(clearVerification);
   props.modal?.register({
     prepare(nextSource, prefill) {
-      if (pending() || receipt()) return;
+      if (pending() || receipt()) return source;
       source = nextSource;
       setSuggested(prefill ?? {});
       setConsentedEmail(undefined);
       setErrors({});
       setMessage('');
       queueMicrotask(() => { if (isActive()) startVerification(); });
+      return source;
     },
     close() {
       clearVerification();
@@ -297,9 +302,11 @@ export function EstimateForm(props: { prefix: string; modal?: ModalForm; contact
           <div ref={verification} />
           <Show when={verificationError()}><button type="button" class="text-action rounded" onClick={() => void showVerification()}>Retry verification</button></Show>
           <Show when={message()}><p class="form-error rounded" id={id('error')} tabindex="-1" role="alert">{message()}</p></Show>
+          <Show when={props.modal?.isProjectOffer()}><p class="form-contact-notice">{contactNotice}</p></Show>
           <button type="submit" class="button button-primary quote-action rounded" disabled={!ready() || pending()}>{pending() ? 'Sending…' : <QuoteLabel />} <Icon name="chevron-right" /></button>
-          <Show when={props.variant !== 'sticky'}>
-            <p class="form-contact-notice">We’ll use the information you provide to contact you by phone or email about your inquiry.</p>
+          <Show when={props.modal?.isProjectOffer()}><button type="button" class="offer-dialog-dismiss" onClick={() => props.modal?.close()}><span>I Don't Want $500 Off</span></button></Show>
+          <Show when={props.variant !== 'sticky' && !props.modal?.isProjectOffer()}>
+            <p class="form-contact-notice">{contactNotice}</p>
           </Show>
         </fieldset>
       </form>
@@ -320,19 +327,29 @@ export function EstimateProvider(props: ParentProps) {
   let title!: HTMLHeadingElement;
   let opener: HTMLElement | undefined;
   let form: FormControls | undefined;
+  const [projectOffer, setProjectOffer] = createSignal(false);
 
-  const open: OpenEstimate = (trigger, source, prefill) => {
-    if (typeof dialog?.showModal !== 'function' || !form) return false;
-    form.prepare(source, prefill);
+  const open: OpenEstimate = (trigger, source, prefill, focusName) => {
+    if (typeof dialog?.showModal !== 'function' || dialog.open || !form) return false;
+    const activeSource = form.prepare(source, prefill);
+    if (focusName && activeSource !== source) return false;
+    setProjectOffer(activeSource === firstProjectOfferSource);
     opener = trigger;
-    if (!dialog.open) dialog.showModal();
-    title.focus();
+    const initialFocus = (focusName && dialog.querySelector<HTMLInputElement>('input[name="name"]:enabled')) || title;
+    initialFocus.autofocus = true;
+    dialog.showModal();
+    initialFocus.autofocus = false;
+    initialFocus.focus({ preventScroll: true });
     return true;
   };
 
-  const close = () => dialog.close();
+  function close() {
+    if (projectOffer()) closeOfferDialog(dialog);
+    else if (dialog.open) dialog.close();
+  }
 
   function afterClose() {
+    if (projectOffer()) dismissProjectOffer();
     form?.close();
     opener?.focus({ preventScroll: true });
     if (opener && document.activeElement !== opener) {
@@ -346,12 +363,29 @@ export function EstimateProvider(props: ParentProps) {
 
   return <FormDraftProvider><EstimateContext.Provider value={open}>
     {props.children}
-    <dialog ref={dialog} class="estimate-dialog rounded" aria-labelledby="estimate-title" data-reveal-on-open="" onClose={afterClose}>
-      <div class="dialog-head">
-        <h2 ref={title} tabindex="-1" id="estimate-title"><QuoteLabel freeClass="estimate-free-mark" titleCase /></h2>
-        <button class="dialog-close rounded" type="button" aria-label="Close quote request" onClick={close}><Icon name="close" /></button>
+    <dialog ref={dialog} class="estimate-dialog rounded" aria-labelledby="estimate-title"
+      classList={{ 'offer-dialog': projectOffer() }}
+      aria-describedby={projectOffer() ? 'estimate-offer-intro' : undefined}
+      data-reveal-on-open={projectOffer() ? undefined : ''}
+      onClose={afterClose} onCancel={event => {
+        if (projectOffer()) { event.preventDefault(); close(); }
+      }} onClick={event => { if (projectOffer()) closeOnOfferBackdrop(dialog, event); }}>
+      <div classList={{ 'offer-dialog-layout': projectOffer() }}>
+        <Show when={projectOffer()}>
+          <div class="offer-dialog-summary" aria-hidden="true">
+            <span class="offer-dialog-amount">{firstProjectOfferAmount}</span>
+            <p>{firstProjectOfferHeadline}</p>
+          </div>
+        </Show>
+        <div classList={{ 'offer-dialog-content': projectOffer() }}>
+          <div class="dialog-head">
+            <h2 ref={title} tabindex="-1" id="estimate-title"><Show when={projectOffer()} fallback={<QuoteLabel freeClass="estimate-free-mark" titleCase />}>Unlock Your Discount</Show></h2>
+            <button class="dialog-close rounded" type="button" aria-label={projectOffer() ? 'Close offer' : 'Close quote request'} onClick={close}><Icon name="close" /></button>
+          </div>
+          <Show when={projectOffer()}><p id="estimate-offer-intro">Enter your details and we’ll contact you about your estimate and discount.</p></Show>
+          <EstimateForm prefix="estimate" modal={{ isOpen: () => dialog.open, close, register: controls => { form = controls; }, isProjectOffer: projectOffer }} />
+        </div>
       </div>
-      <EstimateForm prefix="estimate" modal={{ isOpen: () => dialog.open, close, register: controls => { form = controls; } }} />
     </dialog>
   </EstimateContext.Provider></FormDraftProvider>;
 }
