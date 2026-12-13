@@ -29,7 +29,10 @@ const [homepage, robots, sitemap] = await Promise.all([
 ]);
 assert.equal(homepage.includes('noindex, nofollow'), Boolean(site.coverageProvisional), 'The built homepage has stale robots settings. Rebuild before deploying.');
 assert.ok(homepage.includes(`rel="canonical" href="${canonical.origin}/"`), 'The built canonical URL is stale. Rebuild before deploying.');
-assert.doesNotMatch(homepage, /href="tel:|Call Now|740-555-0142|\(614\) 555-0142/, 'The built homepage exposes paused phone UI.');
+const dialNumber = site.phone.replace(/[^+\d]/g, '').replace(/^\d{10}$/, '+1$&');
+const homepagePhoneLinks = [...homepage.matchAll(/href="(tel:[^"]*)"/g)].map(([, href]) => href);
+assert.deepEqual(homepagePhoneLinks, Array(3).fill(`tel:${dialNumber}`), 'The built homepage has missing or outdated business phone links.');
+assert.doesNotMatch(homepage, /740-555-0142|\(614\) 555-0142/, 'The built homepage exposes a placeholder business phone.');
 
 if (!site.coverageProvisional) {
   assert.match(robots, /^Sitemap: /m, 'The production robots file must advertise the sitemap.');

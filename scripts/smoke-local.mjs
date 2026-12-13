@@ -47,7 +47,9 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
   assert.match(html, /class="header-location"[^>]*>[\s\S]*?Oklahoma County, OK/);
   assert.match(html, /class="header-hours"[^>]*>[\s\S]*?Mon-Sat 9 AM-6 PM<\/span>\s*<span[^>]*>CST/);
   assert.doesNotMatch(html, /Pittsburgh|Pennsylvania|placeholder="17101"/);
-  assert.doesNotMatch(html, /href="tel:|Call Now|740-555-0142|\(614\) 555-0142/);
+  const phoneLinks = [...html.matchAll(/href="(tel:[^"]*)"/g)].map(([, href]) => href);
+  assert.deepEqual(phoneLinks, Array(path === '/contact' ? 4 : 3).fill('tel:+14052762823'), `Unexpected business phone links on ${path}`);
+  assert.doesNotMatch(html, /740-555-0142|\(614\) 555-0142/);
   assert.doesNotMatch(html, /\(placeholder\)/);
   assert.equal(response.headers.has('Set-Cookie'), false);
   for (const field of html.match(/<input\b[^>]*\btype="tel"[^>]*>/g) ?? []) {
@@ -65,6 +67,7 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     assert.doesNotMatch(html, /id="sticky-estimate-form"/);
   }
   if (path === '/') {
+    assert.ok(html.includes('"telephone":"(405) 276-2823"'));
     assert.match(html, /<h1[^>]*>Home Remodeling Experts<br\s*\/?>\s*in <span[^>]*class="hero-city">Oklahoma County<\/span>[\s\S]*?, OK[\s\S]*?<\/h1>/);
     assert.match(html, /<h2[^>]*id="services-title"[^>]*>[\s\S]*?Remodeling <span[^>]*class="pencil-underline">Since 2012<\/span>/);
     assert.match(html, /<meta name="description" content="[^"]*Oklahoma County, OK/);

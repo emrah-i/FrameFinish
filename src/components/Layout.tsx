@@ -30,7 +30,8 @@ const socialLinks = [
 
 const primaryArea = site.serviceAreas[0];
 const companyPhone = site.phone || (site.phonePlaceholder ? '740-555-0142' : '');
-const companyPhoneHref = site.phone && !site.phonePlaceholder ? `tel:${site.phone.replace(/[^+\d]/g, '')}` : undefined;
+const dialNumber = site.phone.replace(/[^+\d]/g, '').replace(/^\d{10}$/, '+1$&');
+const companyPhoneHref = dialNumber && !site.phonePlaceholder ? `tel:${dialNumber}` : undefined;
 
 export function ServiceAreaList() {
   return <ul role="list"><For each={communityRoutes}>{community =>
@@ -44,9 +45,9 @@ function Wordmark() {
   </a>;
 }
 
-function CompanyPhone(props: { class?: string; linkPlaceholder?: boolean }) {
-  const href = (props.class === 'header-phone' || props.linkPlaceholder) && companyPhone ? `tel:${companyPhone.replace(/[^+\d]/g, '')}` : companyPhoneHref;
-  return <Show when={href} fallback={<Show when={site.phonePlaceholder}>
+function CompanyPhone(props: { class?: string }) {
+  const href = companyPhoneHref ?? (site.phonePlaceholder ? `tel:${companyPhone.replace(/[^+\d]/g, '')}` : undefined);
+  return <Show when={href} fallback={<Show when={companyPhone}>
     <span class={props.class}><Icon name="phone" /><span>{companyPhone}</span></span>
   </Show>}>
     <a class={props.class} href={href}><Icon name="phone" /><span>{companyPhone}</span></a>
@@ -69,15 +70,11 @@ function HeaderHours() {
   </span>;
 }
 
-export function ContactLinks(props: { details?: boolean }) {
+export function ContactLinks() {
   return <div class="contact-links">
-    {/* Business phone is paused until a permanent number is available.
-    <CompanyPhone linkPlaceholder={!props.details} />
-    */}
+    <CompanyPhone />
     <Show when={site.email}>
-      <Show when={props.details} fallback={<a href={`mailto:${site.email}`}><Icon name="mail" /><span>{site.email}</span></a>}>
-        <span><Icon name="mail" />{site.email}</span>
-      </Show>
+      <a href={`mailto:${site.email}`}><Icon name="mail" /><span>{site.email}</span></a>
     </Show>
     <span><Icon name="pin" />{site.address || 'Oklahoma County, OK'}</span>
   </div>;
@@ -277,9 +274,7 @@ export function Header(props: { path: string }) {
       <div class="shell contact-strip-inner">
         <HeaderLocation />
         <HeaderHours />
-        {/* Business phone is paused until a permanent number is available.
         <CompanyPhone class="header-phone" />
-        */}
       </div>
     </div>
     <div ref={navRow} class="shell header-inner">
@@ -287,9 +282,9 @@ export function Header(props: { path: string }) {
       <nav aria-label="Main navigation" class="desktop-nav">
         <HeaderLinks path={props.path} variant="desktop" />
       </nav>
-      {/* Call Now is paused until a permanent number is available.
-      <a class="mobile-call-action button rounded" href={companyPhoneHref ?? '/contact'}><Icon name="phone" size={16} />Call Now</a>
-      */}
+      <Show when={companyPhoneHref}>{href =>
+        <a class="mobile-call-action button rounded" href={href()}><Icon name="phone" size={16} />Call Now</a>
+      }</Show>
       <div class="header-actions">
         <EstimateTrigger source="header" class="button button-primary header-estimate" prefill={() => {
           const serviceCategory = category();
@@ -297,12 +292,10 @@ export function Header(props: { path: string }) {
         }} onOpen={() => setMenu(false)} />
         <Show when={pastHero()}>
           <div class="header-contact">
-            {/* Business phone is paused until a permanent number is available.
-            <span class="header-contact-phone">
+            <Show when={companyPhone}><span class="header-contact-phone">
               <CompanyPhone class="header-phone" />
-              <Show when={companyPhone}><span class="header-hours-divider" aria-hidden="true">/</span></Show>
-            </span>
-            */}
+              <span class="header-hours-divider" aria-hidden="true">/</span>
+            </span></Show>
             <HeaderHours />
           </div>
         </Show>

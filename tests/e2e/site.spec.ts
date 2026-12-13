@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { description, dialog, fillRequest, project, quoteButton, submitQuote, submitToPreview, test } from './fixtures';
+import { businessPhone, businessPhoneHref, description, dialog, fillRequest, project, quoteButton, submitQuote, submitToPreview, test } from './fixtures';
 
 test('shows matching business hours and accessible footer social links', async ({ page, browserName, isMobile }) => {
   const hours = page.getByRole('banner').locator('.header-hours');
@@ -14,13 +14,20 @@ test('shows matching business hours and accessible footer social links', async (
   const header = page.getByRole('banner');
   const location = header.locator('.header-location');
   const phone = header.locator('.header-phone');
-  await expect(phone).toHaveCount(0);
-  await expect(header.locator('.mobile-call-action')).toHaveCount(0);
+  const mobileCall = header.locator('.mobile-call-action');
+  await expect(phone).toHaveText(businessPhone);
+  await expect(phone).toHaveAttribute('href', businessPhoneHref);
+  await expect(mobileCall).toHaveText('Call Now');
+  await expect(mobileCall).toHaveAttribute('href', businessPhoneHref);
   if (isMobile) {
     await expect(location).toBeHidden();
+    await expect(phone).toBeHidden();
+    await expect(mobileCall).toBeVisible();
   } else {
     await expect(location).toBeVisible();
     await expect(location).toHaveText('Oklahoma County, OK');
+    await expect(phone).toBeVisible();
+    await expect(mobileCall).toBeHidden();
   }
   await expect(hours).toHaveText('Mon-Sat 9 AM-6 PM CST');
   await expect(contactHours.getByRole('term')).toHaveText(['Monday-Saturday']);
@@ -34,6 +41,28 @@ test('shows matching business hours and accessible footer social links', async (
     await expect(icon).toHaveCSS('height', '16px');
   }
   const contact = page.getByRole('region', { name: 'Contact Information' });
+  await expect(contact.locator('.contact-links > :is(a, span)')).toHaveText([
+    businessPhone, 'support@framefinishremodeling.com', 'Oklahoma County, OK',
+  ]);
+  for (const [name, href] of [
+    [businessPhone, businessPhoneHref],
+    ['support@framefinishremodeling.com', 'mailto:support@framefinishremodeling.com'],
+  ]) {
+    const link = contact.getByRole('link', { name, exact: true });
+    const text = link.locator('span');
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link).toHaveCSS('text-decoration-line', 'none');
+    await expect(text).toHaveCSS('transition-property', 'background-size');
+    await expect(text).toHaveCSS('background-size', '0% 2px');
+    if (!isMobile) {
+      await link.hover();
+      await expect(text).toHaveCSS('background-size', '100% 2px');
+    }
+  }
+  const footerPhone = footer.getByRole('link', { name: businessPhone, exact: true });
+  await expect(footerPhone).toBeVisible();
+  await expect(footerPhone).toHaveAttribute('href', businessPhoneHref);
   for (const section of [contact, footer]) {
     const address = section.locator('.contact-links > span').filter({ hasText: 'Oklahoma County, OK' });
     await expect(address).toHaveText('Oklahoma County, OK');
@@ -179,8 +208,9 @@ test('mobile menu stays in sync during rapid taps and after scrolling', async ({
   const header = page.getByRole('banner');
   const toggle = header.locator('.menu-toggle');
   const menu = header.locator('#mobile-navigation');
-  const contact = header.locator('.mobile-call-action');
-  await expect(contact).toHaveCount(0);
+  const call = header.getByRole('link', { name: 'Call Now', exact: true });
+  await expect(call).toBeInViewport();
+  await expect(call).toHaveAttribute('href', businessPhoneHref);
   await expect(toggle).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(toggle).toHaveCSS('border-top-width', '0px');
   await expect(menu).toHaveCSS('transition-property', 'opacity, transform, visibility');
@@ -222,6 +252,7 @@ test('mobile menu stays in sync during rapid taps and after scrolling', async ({
   await page.getByRole('link', { name: 'See Our Work' }).tap();
   await expect(page).toHaveURL(/#featured-work$/);
   await expect(toggle).toBeInViewport();
+  await expect(call).toBeInViewport();
   await expect(header.locator('.sticky-estimate')).toBeHidden();
   await expect.poll(() => page.locator('#featured-work').evaluate(section =>
     section.getBoundingClientRect().top >= document.querySelector('.site-header')!.getBoundingClientRect().bottom

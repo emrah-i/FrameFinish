@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { dialog, fillRequest, quoteButton, submitQuote, submitToPreview, test } from './fixtures';
+import { businessPhone, businessPhoneHref, dialog, fillRequest, quoteButton, submitQuote, submitToPreview, test } from './fixtures';
 
 async function expectNoPageOverflow(page: Page) {
   await expect.poll(() => page.evaluate(() =>
@@ -298,6 +298,8 @@ test('keeps header navigation and the sticky quote usable across their breakpoin
   const compact = header.locator('.sticky-estimate-compact').getByRole('link', { name: quoteButton });
   const contactStrip = header.locator('.contact-strip');
   const hours = contactStrip.locator('.header-hours');
+  const stripPhone = contactStrip.locator('.header-phone');
+  const mobileCall = header.locator('.mobile-call-action');
 
   for (const width of [320, 680, 768, 860, 1099, 1100, 1440]) {
     await test.step(width + 'px', async () => {
@@ -311,12 +313,18 @@ test('keeps header navigation and the sticky quote usable across their breakpoin
       expect(Math.abs(logo.y + logo.height / 2 - (navRow.y + navRow.height / 2))).toBeLessThan(0.25);
       if (width < 1100) {
         await expectInsideViewport(menu);
+        await expectInsideViewport(mobileCall);
+        await expect(mobileCall).toHaveAttribute('href', businessPhoneHref);
         await expect(desktop).toBeHidden();
         await expect(menu).toHaveCSS('background-color', 'rgb(251, 93, 50)');
         const toggle = (await menu.boundingBox())!;
-        expect(logo.x + logo.width).toBeLessThan(toggle.x);
+        const call = (await mobileCall.boundingBox())!;
+        expect(logo.x + logo.width).toBeLessThan(call.x);
+        expect(call.x + call.width).toBeLessThan(toggle.x);
         await expect(hours).toBeHidden();
+        await expect(stripPhone).toBeHidden();
         await page.locator('#featured-work').scrollIntoViewIfNeeded();
+        await expectInsideViewport(mobileCall);
         await expect(header.locator('.header-estimate, .header-contact, .sticky-estimate').filter({ visible: true })).toHaveCount(0);
         await expectNoPageOverflow(page);
         return;
@@ -325,15 +333,18 @@ test('keeps header navigation and the sticky quote usable across their breakpoin
         expect(logo.x + logo.width).toBeLessThan((await desktop.boundingBox())!.x);
         await expect(menu).toBeHidden();
       }
-      await expect(contactStrip.locator('.header-phone')).toHaveCount(0);
+      await expect(mobileCall).toBeHidden();
+      await expectInsideViewport(stripPhone);
+      await expect(stripPhone).toHaveText(businessPhone);
+      await expect(stripPhone).toHaveAttribute('href', businessPhoneHref);
       await expectInsideViewport(hours);
-      const hoursBounds = (await hours.boundingBox())!;
+      const phoneBounds = (await stripPhone.boundingBox())!;
       const stripInner = (await contactStrip.locator('.contact-strip-inner').boundingBox())!;
-      expect(Math.abs(hoursBounds.x + hoursBounds.width - stripInner.x - stripInner.width)).toBeLessThan(1);
+      expect(Math.abs(phoneBounds.x + phoneBounds.width - stripInner.x - stripInner.width)).toBeLessThan(1);
       const stripBounds = (await contactStrip.boundingBox())!;
       expect(stripBounds.height).toBe(36);
       const stripCenter = stripBounds.y + stripBounds.height / 2;
-      for (const item of [contactStrip.locator('.header-location'), hours]) {
+      for (const item of [contactStrip.locator('.header-location'), hours, stripPhone]) {
         const { y, height } = (await item.boundingBox())!;
         expect(Math.abs(y + height / 2 - stripCenter)).toBeLessThan(0.25);
       }
@@ -341,14 +352,17 @@ test('keeps header navigation and the sticky quote usable across their breakpoin
       await expectNoPageOverflow(page);
       await page.locator('#featured-work').scrollIntoViewIfNeeded();
       await expect(hours).toBeHidden();
+      await expect(stripPhone).toBeHidden();
       const stickyHours = header.locator('.header-contact .header-hours');
       await expectInsideViewport(stickyHours);
       await expect(stickyHours).toHaveText('Mon-Sat 9 AM-6 PM CST');
-      await expect(header.locator('.header-contact .header-phone')).toHaveCount(0);
+      const stickyPhone = header.locator('.header-contact .header-phone');
+      await expectInsideViewport(stickyPhone);
+      await expect(stickyPhone).toHaveText(businessPhone);
+      await expect(stickyPhone).toHaveAttribute('href', businessPhoneHref);
       const clock = stickyHours.locator('svg[data-icon="clock"]');
       await expect(clock).toHaveCSS('width', '16px');
       await expect(clock).toHaveCSS('height', '16px');
-      await expect(header.locator('.header-contact-phone')).toHaveCount(0);
       await expect(header.locator('.header-location')).toBeHidden();
       if (width >= 1100) {
         await expectInsideViewport(stickyForm.getByLabel('Full Name'));
@@ -707,17 +721,15 @@ test('keeps service dropdowns usable and fully expanded on desktop', async ({ pa
 });
 
 
-test('omits public calling UI while retaining customer phone fields', async ({ page }) => {
+test('keeps customer phone fields required alongside public calling links', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
-  await expect(page.getByText('Call Now', { exact: true })).toHaveCount(0);
-  await expect(page.locator('.header-phone, .header-contact-phone')).toHaveCount(0);
+  await expect(page.locator(`a[href="${businessPhoneHref}"]`)).toHaveCount(3);
   const fields = page.getByLabel('Phone Number', { exact: true });
   await expect(fields).toHaveCount(4);
   for (const field of await fields.all()) {
     await expect(field).toHaveAttribute('required', '');
-    await expect(field).toHaveAttribute('placeholder', '');
+    await expect(field).toHaveAttribute('placeholder', '(405) 555-0142');
   }
 });
 

@@ -204,18 +204,17 @@ textarea { resize: vertical; }
 .footer-main li { margin-block: 7px; }
 .contact-links { display: grid; gap: 8px; }
 .contact-links > :is(a, span) { display: inline-flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
-.contact-links a { text-decoration: underline; }
-.site-footer .contact-links a { text-decoration: none; }
+.contact-links a { text-decoration: none; }
 .contact-links svg { flex-shrink: 0; align-self: start; margin-top: .19em; }
 :is(.site-footer, .contact-page) .contact-links svg { color: var(--color-orange); }
 .site-footer .contact-links a[href^="mailto:"] { white-space: nowrap; }
 .footer-main .contact-links { font-size: .91rem; }
-:is(.footer-main li a, .footer-bottom a:not(.footer-social a), .site-footer .contact-links a > span, a.header-phone > span, .about-copy a:not(.button), .legal-page a, .contact-service-areas a, .offer-dialog-dismiss > span) {
+:is(.footer-main li a, .footer-bottom a:not(.footer-social a), .contact-links a > span, a.header-phone > span, .about-copy a:not(.button), .legal-page a, .contact-service-areas a, .offer-dialog-dismiss > span) {
   background: linear-gradient(var(--color-orange), var(--color-orange)) left bottom / 0% 2px no-repeat;
   transition: background-size var(--animation-duration) ease-out;
 }
 :is(.footer-main li a, .footer-bottom a:not(.footer-social a)):is(:hover, :focus-visible),
-.site-footer .contact-links a:is(:hover, :focus-visible) > span,
+.contact-links a:is(:hover, :focus-visible) > span,
 a.header-phone:is(:hover, :focus-visible) > span,
 button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
 :is(.about-copy a:not(.button), .legal-page a, .contact-service-areas a):is(:hover, :focus-visible) { background-size: 100% 2px; }
