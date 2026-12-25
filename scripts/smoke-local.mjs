@@ -44,7 +44,7 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     assert.ok(html.includes('href="https://creativecommons.org/licenses/by/4.0/"'));
   }
   assert.match(html, /<h1[^>]*>/);
-  assert.match(html, /class="header-location"[^>]*>[\s\S]*?Oklahoma County, OK/);
+  assert.match(html, /class="header-location"[^>]*>[\s\S]*?11621 N Santa Fe Ave, Oklahoma City</);
   assert.match(html, /class="header-hours"[^>]*>[\s\S]*?Mon-Sat 9 AM-6 PM<\/span>\s*<span[^>]*>CST/);
   assert.doesNotMatch(html, /Pittsburgh|Pennsylvania|placeholder="17101"/);
   const phoneLinks = [...html.matchAll(/href="(tel:[^"]*)"/g)].map(([, href]) => href);

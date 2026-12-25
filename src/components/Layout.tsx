@@ -56,7 +56,7 @@ function CompanyPhone(props: { class?: string }) {
 
 function HeaderLocation() {
   return <Show when={primaryArea}>
-    <span class="header-location"><Icon name="pin" /><span>{site.address || primaryArea.shortName || primaryArea.name}</span></span>
+    <span class="header-location"><Icon name="pin" /><span>{site.addressShort || primaryArea.shortName || primaryArea.name}</span></span>
   </Show>;
 }
 

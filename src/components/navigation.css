@@ -7,12 +7,14 @@
 .site-header { --header-divider-color: #30343b; }
 .contact-strip { height: var(--contact-strip-height); box-shadow: inset 0 -1px var(--header-divider-color); }
 .contact-strip-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; height: 100%; }
-.header-location, .header-phone, .header-hours { display: inline-flex; align-items: center; gap: 7px; font-size: .875rem; font-weight: 650; line-height: 1.2; }
+.header-location, .header-phone, .header-hours { display: inline-flex; align-items: center; gap: 7px; font-size: .875rem; font-weight: 650; line-height: 18px; }
 .header-location { color: white; }
 .header-hours > span { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
 .header-hours > span > span { white-space: nowrap; }
 .header-location svg, .header-phone svg, .header-hours svg { flex: none; color: var(--color-orange); }
-:is(.contact-strip, .header-contact) svg { width: 16px; height: 16px; }
+/* 15px icons and 18px lines share a whole-pixel center with the 11px capitals and digits. Keep all three in step. */
+:is(.contact-strip, .header-contact) svg { width: 15px; height: 15px; margin-block-end: 1px; }
+@media (min-resolution: 1.5dppx) { :is(.contact-strip, .header-contact) svg { margin-block-end: 0; } }
 .header-phone { text-align: end; }
 .contact-strip .header-hours { grid-column: 2; justify-self: end; }
 .contact-strip .header-phone { grid-column: 3; justify-self: end; white-space: nowrap; }

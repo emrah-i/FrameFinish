@@ -361,8 +361,8 @@ test('keeps header navigation and the sticky quote usable across their breakpoin
       await expect(stickyPhone).toHaveText(businessPhone);
       await expect(stickyPhone).toHaveAttribute('href', businessPhoneHref);
       const clock = stickyHours.locator('svg[data-icon="clock"]');
-      await expect(clock).toHaveCSS('width', '16px');
-      await expect(clock).toHaveCSS('height', '16px');
+      await expect(clock).toHaveCSS('width', '15px');
+      await expect(clock).toHaveCSS('height', '15px');
       await expect(header.locator('.header-location')).toBeHidden();
       if (width >= 1100) {
         await expectInsideViewport(stickyForm.getByLabel('Full Name'));

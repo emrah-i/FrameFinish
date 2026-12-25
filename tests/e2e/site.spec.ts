@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { businessPhone, businessPhoneHref, description, dialog, fillRequest, project, quoteButton, submitQuote, submitToPreview, test } from './fixtures';
+import { businessAddress, businessAddressShort, businessPhone, businessPhoneHref, description, dialog, fillRequest, project, quoteButton, submitQuote, submitToPreview, test } from './fixtures';
 
 test('shows matching business hours and accessible footer social links', async ({ page, browserName, isMobile }) => {
   const hours = page.getByRole('banner').locator('.header-hours');
@@ -25,7 +25,7 @@ test('shows matching business hours and accessible footer social links', async (
     await expect(mobileCall).toBeVisible();
   } else {
     await expect(location).toBeVisible();
-    await expect(location).toHaveText('Oklahoma County, OK');
+    await expect(location).toHaveText(businessAddressShort);
     await expect(phone).toBeVisible();
     await expect(mobileCall).toBeHidden();
   }
@@ -42,7 +42,7 @@ test('shows matching business hours and accessible footer social links', async (
   }
   const contact = page.getByRole('region', { name: 'Contact Information' });
   await expect(contact.locator('.contact-links > :is(a, span)')).toHaveText([
-    businessPhone, 'support@framefinishremodeling.com', 'Oklahoma County, OK',
+    businessPhone, 'support@framefinishremodeling.com', businessAddress,
   ]);
   for (const [name, href] of [
     [businessPhone, businessPhoneHref],
@@ -64,8 +64,8 @@ test('shows matching business hours and accessible footer social links', async (
   await expect(footerPhone).toBeVisible();
   await expect(footerPhone).toHaveAttribute('href', businessPhoneHref);
   for (const section of [contact, footer]) {
-    const address = section.locator('.contact-links > span').filter({ hasText: 'Oklahoma County, OK' });
-    await expect(address).toHaveText('Oklahoma County, OK');
+    const address = section.locator('.contact-links > span').filter({ hasText: businessAddress });
+    await expect(address).toHaveText(businessAddress);
     await expect(address.locator('svg[data-icon="location-dot"]')).toBeVisible();
   }
   const terms = footer.getByRole('link', { name: 'Terms and Conditions' });

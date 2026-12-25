@@ -10,6 +10,8 @@ export const homeowner = {
 export const formattedPhone = '+1 (614) 555-0142';
 export const businessPhone = '(405) 276-2823';
 export const businessPhoneHref = 'tel:+14052762823';
+export const businessAddress = '11621 N Santa Fe Ave Ste B6, Oklahoma City, OK 73114';
+export const businessAddressShort = '11621 N Santa Fe Ave, Oklahoma City';
 export const quoteButton = /Get a FREE quote/i;
 export const dialog = (page: Page) => page.getByRole('dialog', { name: quoteButton });
 export const project = (form: Locator) => form.getByLabel('Project Type');
