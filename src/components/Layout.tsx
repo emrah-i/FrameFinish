@@ -23,9 +23,8 @@ const footerNavigation = [
 ];
 
 const socialLinks = [
-  { name: 'Facebook', icon: 'facebook', href: 'https://www.facebook.com/' },
-  { name: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/' },
-  { name: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/' },
+  { name: 'Facebook', icon: 'facebook', href: site.reviews.facebookUrl },
+  { name: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/company/frame-finish-home-remodeling' },
 ] as const;
 
 const primaryArea = site.serviceAreas[0];
@@ -349,10 +348,10 @@ export function Footer() {
       </div>
       <div ref={bottom} class="footer-bottom">
         <span>© {new Date().getUTCFullYear()} {site.legalName || site.businessName}</span>
-        <div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a></div>
         <div class="footer-social">
           <For each={socialLinks}>{link => <a href={link.href} target="_blank" rel="noopener" aria-label={link.name}><Icon name={link.icon} /></a>}</For>
         </div>
+        <div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a></div>
       </div>
     </div>
   </footer>;

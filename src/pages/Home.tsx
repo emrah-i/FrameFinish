@@ -56,7 +56,7 @@ export default function Home(props: { location?: string } = {}) {
 
     <section id="services" class="home-services" aria-labelledby="services-title">
       <div class="section shell">
-        <SectionHeading id="services-title" title={<>Remodeling <span class="pencil-underline">Since 2012</span></>} />
+        <SectionHeading id="services-title" title={<>Kitchens, Bathrooms, and Basements <span class="pencil-underline">Done Right</span></>} />
         <div class="service-grid">
           <For each={displayedCategories}>{item => <article id={item.id} class="service-card rounded" data-reveal-group="">
             <Photo image={item.photo} sizes="(max-width: 800px) 92vw, 31vw" />
@@ -79,7 +79,7 @@ export default function Home(props: { location?: string } = {}) {
       </div>
     </section>
 
-    <WhyChooseUs />
+    <WhyChooseUs place={place()} />
 
     <ProcessTimeline />
 

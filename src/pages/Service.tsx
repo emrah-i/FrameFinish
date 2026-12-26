@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import GoogleReviews from '../components/GoogleReviews';
 import { Photo } from '../components/Photo';
 import SectionHeading from '../components/SectionHeading';
-import type { ServiceRoute } from '../shared/service-routes';
+import { serviceNames, type ServiceRoute } from '../shared/service-routes';
 import './service-page.css';
 
 export default function Service(props: { service: ServiceRoute }) {
@@ -19,6 +19,7 @@ export default function Service(props: { service: ServiceRoute }) {
       aria-labelledby="service-page-title" data-reveal-group="" data-reveal-children="">
       <Photo image={props.service.photo} priority sizes="100vw" class="hero-photo" />
       <div class="hero-copy">
+        <p class="hero-eyebrow">{props.service.eyebrow}</p>
         <h1 id="service-page-title">
           {props.service.pageTitle.split(/(Oklahoma County)/).map(part =>
             part === 'Oklahoma County' ? <span class="hero-city">{part}</span> : part
@@ -30,7 +31,7 @@ export default function Service(props: { service: ServiceRoute }) {
       <HeroEstimate category={props.service.id} />
     </section>
     <section class="section shell service-page-details" aria-labelledby="service-project-title" data-reveal-group="" data-reveal-children="">
-      <SectionHeading id="service-project-title" title="What’s Included" />
+      <SectionHeading id="service-project-title" title={<>What’s Included in <span class="pencil-underline">Your {serviceNames[props.service.id]} Remodel</span></>} class="section-head--fit" />
       <ul class="service-grid" role="list">
         <For each={props.service.highlights}>{highlight => <li class="service-card rounded">
           <div class="service-body">
@@ -50,13 +51,13 @@ export default function Service(props: { service: ServiceRoute }) {
 
     <section id="featured-work" class="section featured-work" aria-labelledby="featured-work-title" tabindex="-1">
       <div class="shell">
-        <SectionHeading id="featured-work-title" title="Our Featured Work" />
+        <SectionHeading id="featured-work-title" title={<>{serviceNames[props.service.id]} Remodeling <span class="pencil-underline">Project Ideas for You</span></>} class="section-head--fit" />
         <FeaturedWorkGallery service={props.service.id} />
       </div>
     </section>
 
     <section class="section shell service-faq" aria-labelledby="service-faq-title">
-      <SectionHeading id="service-faq-title" title="Frequently Asked Questions" />
+      <SectionHeading id="service-faq-title" title={<>Planning Your {serviceNames[props.service.id]} Remodel? <span class="pencil-underline">Start Here</span></>} />
       <div class="service-faq-list" data-reveal-group="">
         <For each={props.service.faqs}>{([question, answer], index) => {
           const expanded = () => openFaq() === index();

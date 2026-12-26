@@ -18,7 +18,7 @@
 }
 
 :root {
-  --quote-form-width: 480px;
+  --quote-form-width: clamp(500px, 44.5vw, 640px);
   --animation-duration: 125ms;
   --google-star-gold: #FFC400;
   --page-gutter: clamp(20px, 4.5vw, 88px);
@@ -89,10 +89,12 @@ body:has(.estimate-dialog[open]) .sticky-estimate { visibility: hidden; }
 .quote-form-hero.hero-wide-copy .hero-copy { width: 100%; }
 .quote-form-hero.hero-wide-copy h1 { max-width: 23ch; overflow-wrap: anywhere; }
 .home-hero.hero-wide-copy h1 { width: 100%; max-width: none; overflow-wrap: normal; }
-.home-hero .hero-copy { container-type: inline-size; }
-.home-hero .hero-eyebrow { max-width: none; margin: 0 0 12px; color: #f4f1ec; font-size: clamp(.58rem, 2.4cqi, .99rem); font-weight: 800; line-height: 1.35; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-:is(.hero-city, .pencil-underline, .estimate-free-mark) { position: relative; display: inline-block; }
+.quote-form-hero .hero-copy { container-type: inline-size; }
+.quote-form-hero .hero-eyebrow { max-width: none; margin: 0 0 12px; color: #f4f1ec; font-size: clamp(.58rem, 2.4cqi, .99rem); font-weight: 800; line-height: 1.35; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+/* Isolation keeps the underline above the section background but behind the letters. */
+:is(.hero-city, .pencil-underline, .estimate-free-mark) { position: relative; display: inline-block; isolation: isolate; }
 :is(.hero-city, .pencil-underline, .estimate-free-mark)::after {
+  z-index: -1;
   content: "";
   position: absolute;
   inset: auto 0 calc(.07em - 4px);
@@ -166,6 +168,9 @@ body:has(.estimate-dialog[open]) .sticky-estimate { visibility: hidden; }
 .section-head { display: grid; justify-items: start; gap: 10px; margin-bottom: 28px; text-align: left; }
 .section-head p { max-width: 65ch; color: #52504d; }
 h2 { font-size: clamp(2.15rem, 4vw, 3.55rem); font-weight: 670; }
+/* Sized from its column so long phrases such as "Real Remodeling Results" stay on one line. */
+.section-head--fit { container-type: inline-size; }
+.section-head--fit h2 { font-size: min(clamp(2.15rem, 4vw, 3.55rem), 8.5cqi); }
 h3 { font-size: clamp(1.3rem, 2.1vw, 1.76rem); font-weight: 670; }
 .service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .service-card { display: flex; flex-direction: column; overflow: hidden; background: var(--color-warm-white); }
@@ -221,6 +226,11 @@ button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
 .footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; white-space: nowrap; gap: 16px; margin-top: 30px; border-top: 1px solid #4a4641; padding-top: 18px; color: #e1ddd4; font-size: .83rem; }
 .footer-bottom div { display: flex; gap: 16px; }
 .footer-bottom .footer-social { gap: 2px; }
+/* Equal side columns keep the social links in the true center. */
+@media (min-width: 701px) {
+  .footer-bottom { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .footer-bottom > :last-child { justify-self: end; }
+}
 .footer-social a { display: grid; width: 32px; height: 44px; place-items: center; transition: color var(--animation-duration) ease-out; }
 .footer-social a:is(:hover, :focus-visible) { color: var(--color-orange); }
 .support-page { max-width: 760px; padding-block: 72px; min-height: 48vh; }
@@ -318,23 +328,19 @@ button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
 .estimate-feedback .button { margin-top: 8px; }
 
 @media (min-width: 1024px) {
-  :root { --quote-form-width: 540px; }
   .home-hero { min-height: min(calc(100svh - var(--header-height) - var(--contact-strip-height)), 860px); }
   .quote-form-hero { grid-template-columns: minmax(0, 1fr) var(--quote-form-width); column-gap: clamp(20px, 4vw, 64px); padding-block: 12px; }
   .quote-form-hero.hero-wide-copy { column-gap: clamp(20px, 3.25vw, 54px); }
   .home-hero.hero-wide-copy { column-gap: 2.5rem; }
   :is(.hero-estimate, .estimate-form-panel) { padding: 24px 28px; }
   :is(.hero-estimate, .estimate-form-panel) h2 { margin-bottom: 14px; font-size: 2rem; }
+  /* Keeps "Get a FREE Bathroom Remodeling Quote" on one line. */
+  .estimate-form-panel > .section-head { container-type: inline-size; }
+  .estimate-form-panel h2 { font-size: min(2rem, 5.5cqi); }
 }
 @media (min-width: 1100px) {
-  .home-hero.quote-form-hero { grid-template-columns: minmax(0, 1fr) clamp(400px, 33vw, 540px); column-gap: clamp(32px, 3vw, 48px); }
-  .home-hero.quote-form-hero h1 { max-width: none; font-size: clamp(3rem, 7.8cqi, 6rem); }
-}
-@media (min-width: 701px) and (max-width: 1023px) {
-  :root { --quote-form-width: 408px; }
-}
-@media (min-width: 1024px) and (max-width: 1366px) {
-  :root { --quote-form-width: 459px; }
+  .home-hero.quote-form-hero { column-gap: clamp(32px, 3vw, 48px); }
+  .home-hero.quote-form-hero h1 { max-width: none; font-size: clamp(2.25rem, 8.2cqi, 6rem); }
 }
 @media (max-width: 1099px) {
   .hero h1 { font-size: clamp(3.5rem, 6.4vw, 4.25rem); }
@@ -357,12 +363,11 @@ button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
   .quote-form-hero .hero-trust-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 759px) {
-  .hero.quote-form-hero .hero-copy h1 { width: 85vw; max-width: none; }
   .footer-bottom { flex-wrap: wrap; white-space: normal; }
   .footer-bottom > * { flex-shrink: 0; max-width: 100%; }
   .footer-bottom > [data-solo-row] { margin-inline: auto; text-align: center; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
   .estimate-section-inner { grid-template-columns: minmax(0, 1fr); }
   .estimate-form-panel { width: 100%; }
 }
@@ -379,7 +384,6 @@ button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
 @media (max-width: 700px) {
   .footer-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "contact" "explore" "remodeling" "offers"; }
   .footer-bottom { flex-direction: column; }
-  :root { --quote-form-width: 490px; }
   .quote-form-hero { grid-template-columns: minmax(0, 1fr); padding: 0 var(--page-gutter) 28px; min-height: auto; row-gap: 2px; }
   .quote-form-hero .hero-copy { padding-inline: 0; }
   .quote-form-hero .hero-photo { position: absolute; height: 100%; object-position: 57% 50%; }
@@ -414,6 +418,8 @@ button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
   :root { --page-gutter: 14px; }
   .header-inner { gap: 8px; }
   .header-actions { gap: 5px; }
+  /* Keep underlined phrases such as "Homeowners Like You" on one line. */
+  h2 { font-size: min(2.15rem, 8.9vw); }
 }
 @media (max-width: 360px) {
   .header-inner { width: calc(100% - 24px); gap: 4px; }

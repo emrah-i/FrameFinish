@@ -1,8 +1,8 @@
+import { serviceNames } from '../shared/service-routes';
 import { allProjectPhotos } from '../shared/content';
 import LoopingMediaCarousel, { serviceCarouselImageSizes } from './LoopingMediaCarousel';
 import { Photo } from './Photo';
 
-const serviceNames = { kitchen: 'Kitchen', bathroom: 'Bathroom', basement: 'Basement' } as const;
 const photos = allProjectPhotos.map(image => ({
   title: `${serviceNames[image.service]} Remodeling`,
   src: `/images/${image.id}.webp`,

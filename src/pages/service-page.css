@@ -3,7 +3,8 @@
   width: min(100%, calc(44rem + 2 * var(--page-gutter)));
   padding-inline-end: var(--page-gutter);
 }
-.hero.service-page-hero h1 { max-width: 19ch; }
+/* Sized from its column so "Oklahoma County, OK" stays on one line. */
+.hero.service-page-hero .hero-copy h1 { width: 100%; max-width: none; font-size: min(4.6rem, 8.9cqi); }
 
 .featured-work { background: var(--color-warm-white); }
 
@@ -30,10 +31,6 @@
 .service-faq-panel > div { min-height: 0; overflow: hidden; }
 .service-faq-panel p { max-width: 65ch; padding-bottom: 16px; color: #52504d; }
 
-@media (min-width: 701px) and (max-width: 1023px) {
-  .service-page { --quote-form-width: calc(((100vw - var(--page-gutter) - clamp(24px, 4vw, 48px)) / 2 + 20px) * .85); }
-}
-
 @media (max-width: 1099px) {
   .service-page-hero .hero-copy { width: 100%; padding-inline-end: 0; }
 }
@@ -45,5 +42,4 @@
 
 @media (max-width: 620px) {
   .hero.service-page-hero::before { background: linear-gradient(180deg, #171410d9, #171410a6 55%, #17141070); }
-  .hero.service-page-hero h1 { max-width: 16ch; }
 }

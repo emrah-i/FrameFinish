@@ -73,7 +73,7 @@ export default function GoogleReviews() {
 
   return <section id="customer-reviews" class="google-reviews" aria-labelledby="google-reviews-title">
     <div class="section shell">
-      <SectionHeading id="google-reviews-title" title="What Homeowners Say About Our Services" />
+      <SectionHeading id="google-reviews-title" title={<>Remodeling Reviews from <span class="pencil-underline">Homeowners Like You</span></>} class="section-head--fit" />
       <div class="google-reviews-summary rounded" data-reveal-group="">
         <div class="google-reviews-overview">
           <ReviewPlatformLogos />

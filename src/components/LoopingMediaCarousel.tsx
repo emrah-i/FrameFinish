@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 import './media-carousel.css';
 
 type GalleryPhoto = { title: string; src: string; alt: string; width?: number; height?: number };
-export const serviceCarouselImageSizes = '(max-width: 620px) 80vw, (max-width: 1000px) 45vw, 30vw';
+export const serviceCarouselImageSizes = '(max-width: 620px) 80vw, (max-width: 1000px) 45vw, 40vw';
 
 export default function LoopingMediaCarousel<T extends GalleryPhoto>(props: {
   variant: 'services' | 'comparisons';
@@ -16,7 +16,7 @@ export default function LoopingMediaCarousel<T extends GalleryPhoto>(props: {
 }) {
   const count = props.items.length;
   const multiple = count > 1;
-  // The desktop service strip shows three photos at once, so it needs extra slides to loop.
+  // The service strip shows several photos at once, so it needs extra slides to loop.
   const slides = [...props.items, ...(props.variant === 'services' && multiple ? props.items : [])];
   const autoScroll = AutoScroll({ speed: 1, startDelay: 800, playOnInit: false, stopOnFocusIn: false });
   const widths = new WeakMap<Element, number>();

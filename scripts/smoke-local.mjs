@@ -69,7 +69,7 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
   if (path === '/') {
     assert.ok(html.includes('"telephone":"(405) 276-2823"'));
     assert.match(html, /<h1[^>]*>Home Remodeling Experts<br\s*\/?>\s*in <span[^>]*class="hero-city">Oklahoma County<\/span>[\s\S]*?, OK[\s\S]*?<\/h1>/);
-    assert.match(html, /<h2[^>]*id="services-title"[^>]*>[\s\S]*?Remodeling <span[^>]*class="pencil-underline">Since 2012<\/span>/);
+    assert.match(html, /<h2[^>]*id="services-title"[^>]*>Kitchens, Bathrooms, and Basements <span[^>]*class="pencil-underline">Done Right<\/span>/);
     assert.match(html, /<meta name="description" content="[^"]*Oklahoma County, OK/);
     assert.ok(html.includes('Planning a kitchen, bathroom, or basement update? Tell us about your project and get a free quote.'));
     assert.match(html, /href="#why-choose-us">[\s\S]*?See Our Work[\s\S]*?data-icon="chevron-right"[\s\S]*?<\/a>/);
@@ -104,12 +104,12 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     assert.match(html, new RegExp(`href="${path}" aria-current="page"`));
     assert.match(html, /href="#featured-work">[\s\S]*?(?:See Our Work|Explore Basement Ideas)[\s\S]*?data-icon="chevron-right"[\s\S]*?<\/a>/);
     let position = -1;
-    for (const marker of ['What’s Included</h2>', 'id="featured-work"', 'Frequently Asked Questions</h2>', 'id="featured-gallery-title"', 'id="bottom-estimate-form"', '<footer']) {
+    for (const marker of ['id="service-project-title"', 'id="featured-work"', 'id="service-faq-title"', 'id="featured-gallery-title"', 'id="bottom-estimate-form"', '<footer']) {
       const next = html.indexOf(marker);
       assert.ok(next > position, `Expected ${marker} in order on ${path}`);
       position = next;
     }
-    const included = html.slice(html.indexOf('What’s Included</h2>'), html.indexOf('id="featured-work"'));
+    const included = html.slice(html.indexOf('id="service-project-title"'), html.indexOf('id="featured-work"'));
     const cards = [...included.matchAll(/<li\b[^>]*class="service-card rounded">([\s\S]*?)<\/li>/g)];
     assert.equal(cards.length, 6);
     for (const [, card] of cards) {
@@ -125,9 +125,13 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     assert.equal(imageSources(estimateGallery).length, expectedCount * 2);
     assert.deepEqual(captions(featured), []);
     assert.deepEqual(captions(estimateGallery), []);
-    assert.match(featured, /Our Featured Work/);
+    const serviceName = category[0].toUpperCase() + category.slice(1);
+    const headingText = id => html.match(new RegExp(`<h2 id="${id}"[^>]*>(.*?)</h2>`))?.[1].replace(/<[^>]+>/g, '');
+    assert.equal(headingText('service-project-title'), `What’s Included in Your ${serviceName} Remodel`);
+    assert.equal(headingText('featured-work-title'), `${serviceName} Remodeling Project Ideas for You`);
+    assert.equal(headingText('service-faq-title'), `Planning Your ${serviceName} Remodel? Start Here`);
     assert.doesNotMatch(featured, /Before|After|AI-generated|AI generated/);
-    assert.equal([...html.matchAll(/aria-expanded="false" aria-controls="service-faq-answer-/g)].length, 7);
+    assert.equal([...html.matchAll(/aria-expanded="false" aria-controls="service-faq-answer-/g)].length, 4);
     assert.match(html, new RegExp(`<option[^>]*value="${category}" selected>`));
     const redirect = await fetch(new URL(`${path}/`, url), { redirect: 'manual' });
     assert.ok([301, 302, 307, 308].includes(redirect.status));

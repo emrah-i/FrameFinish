@@ -1,13 +1,11 @@
 import { Show } from 'solid-js';
-import type { ServiceRoute } from '../shared/service-routes';
+import { serviceNames, type ServiceRoute } from '../shared/service-routes';
 import { projectPhotos, type PhotoAsset } from '../shared/content';
 import LoopingMediaCarousel, { serviceCarouselImageSizes } from './LoopingMediaCarousel';
 import { photoSourceSet } from './Photo';
 import ProjectPhotoCarousel from './ProjectPhotoCarousel';
 import SectionHeading from './SectionHeading';
 import './featured-work-gallery.css';
-
-const serviceNames = { kitchen: 'Kitchen', bathroom: 'Bathroom', basement: 'Basement' } as const;
 
 function galleryPhoto(image: PhotoAsset, service: keyof typeof serviceNames) {
   return {
@@ -31,7 +29,9 @@ export default function FeaturedWorkGallery(props: { service?: ServiceRoute['id'
   return <div id={inEstimate ? 'why-customers-return' : undefined} class={`project-gallery${inEstimate ? ' featured-gallery' : ''}`}
     role={inEstimate ? 'group' : undefined} aria-labelledby={inEstimate ? 'featured-gallery-title' : undefined}>
     <Show when={inEstimate}>
-      <SectionHeading id="featured-gallery-title" title="Why Homeowners Keep Returning" class="remodel-gallery-heading" />
+      <SectionHeading id="featured-gallery-title" title={<>
+        Real {props.service ? serviceNames[props.service] : 'Home'}s, <span class="pencil-underline">Real Remodeling Results</span>
+      </>} class="section-head--fit" />
     </Show>
     <Show when={!props.service} fallback={
       <LoopingMediaCarousel variant="services" label={`${serviceNames[props.service!]} remodeling projects`}

@@ -27,7 +27,7 @@ Source of truth is the code; update this file when a pattern here changes.
 | `--header-height` | 80px; 60px <1100 | Sticky offsets, hero height |
 | `--contact-strip-height` | 36px; 0 <1100 | Same |
 | `--estimate-bar-height` | computed; 0 <1100 | Scroll margins under the sticky form |
-| `--quote-form-width` | varies by breakpoint | Hero and bottom form columns |
+| `--quote-form-width` | `clamp(500px, 44.5vw, 640px)` | Hero and bottom form columns; keep both on this token so they match |
 
 Recurring literals without tokens; reuse these rather than adding near-duplicates:
 - Muted text: `#52504d` on light, `#626269` in reviews, `#f4f1ec` on the hero, `#e1ddd4` in the footer.
@@ -40,10 +40,11 @@ Recurring literals without tokens; reuse these rather than adding near-duplicate
 
 - Self-hosted Instrument Sans variable font, weights 400–700. No second typeface.
 - `h1`–`h3`: line-height 1.07, letter-spacing `-.045em`, weight 670–680. Sizes use `clamp()`. Small utility headings (footer, contact, reviewer names) reset letter-spacing.
-- `h2`: `clamp(2.15rem, 4vw, 3.55rem)`; `h3`: `clamp(1.3rem, 2.1vw, 1.76rem)`. Body line-height 1.58.
+- `h2`: `clamp(2.15rem, 4vw, 3.55rem)`, `min(2.15rem, 8.9vw)` at ≤400px so underlined phrases stay on one line; `h3`: `clamp(1.3rem, 2.1vw, 1.76rem)`. Body line-height 1.58.
 - Limit prose with `ch` widths (41ch hero, 52ch cards, 65ch section intros and FAQs).
-- The home hero sizes its headline and eyebrow with container units (`cqi`), and JS sets `--hero-subheader-width` from the rendered headline.
-- Signature accent: a hand-drawn orange SVG-mask underline on a short phrase: `.hero-city`, `.pencil-underline`, or `.estimate-free-mark` (curved, for "FREE").
+- Home and service heroes have an `.hero-eyebrow` (service text is `eyebrow` in `service-routes.ts`) and size it and the headline with container units (`cqi`), so headlines stay on two lines. On the home page, JS sets `--hero-subheader-width` from the rendered headline.
+- Signature accent: a hand-drawn orange SVG-mask underline on a short phrase: `.hero-city`, `.pencil-underline`, or `.estimate-free-mark` (curved, for "FREE"). It paints behind the letters (`isolation` plus a negative `z-index`).
+- Every `SectionHeading` title except the bottom form's ends in a natural two- to four-word phrase wrapped in `.pencil-underline` ("Our Home **Remodeling Process**"). Keep new headings short and word them so the underlined words work alone. Long phrases ("Real Homes, **Real Remodeling Results**", "**Your Bathroom Remodel**") need `class="section-head--fit"`, which sizes the heading from its column (`cqi`) to keep the phrase on one line. The bottom form uses "Get a **FREE** Kitchen Remodeling Quote" with `.estimate-free-mark`, sized to stay on one line from 700px up. Name the service for search, through `serviceNames` on service pages; use the place name only in "Why {place} Homeowners **Choose Us**".
 
 ## Layout
 
@@ -52,7 +53,7 @@ Recurring literals without tokens; reuse these rather than adding near-duplicate
 - Grids use `minmax(0, 1fr)` columns, 20px gaps for service cards, and `clamp()` gaps elsewhere.
 - CSS is written desktop first with mostly `max-width` queries. Main breakpoints:
   - **1100px**: desktop nav, contact strip, hero form and sticky form appear. Below it: menu button and Call Now, no hero form. `Layout.tsx` also uses this value in `matchMedia`, so change both together.
-  - **1023/1024, 1366**: form width tuning. **900**: estimate section stacks. **800**: service cards stack. **780**: contact, about and process stack.
+  - **1023/1024**: estimate section stacks below 1024. **800**: service cards stack. **780**: contact, about and process stack.
   - **700/701**: hero and footer go to phone layout. **620**: phone gutters, dialogs near full width.
   - Reviews columns change at 940 and 540; `GoogleReviews.tsx` mirrors both in `matchMedia` for batch size.
 - Container queries handle the footer and contact service-area list.
@@ -74,13 +75,13 @@ Recurring literals without tokens; reuse these rather than adding near-duplicate
 - **Inputs**: borderless white on a warm-white panel, 44px minimum height, 2px orange focus outline. Labels sit above. Errors are temporary `FieldErrorTooltip`s plus `aria-invalid`.
 - **Dialogs**: native `<dialog>` with `showModal()`, `.dialog-head` and `.dialog-close`; focus returns to the opener. Offer dialogs add a charcoal summary panel with an orange amount, hidden on small screens.
 - **Photos**: `<Photo image sizes />` with a `PhotoAsset` from `src/shared/content.ts`. Files are WebP: `{id}-480`, `{id}-960` (if wide enough), `{id}`. Set `priority` only on above-the-fold images.
-- **Carousels**: `LoopingMediaCarousel` (Embla auto-scroll plus lightbox). Pauses off screen, on drag, in a hidden tab and for reduced motion.
+- **Carousels**: `LoopingMediaCarousel` (Embla auto-scroll plus lightbox). Photos in a row share `--photo-height` and keep their own shape through the image `width` and `height` attributes, so there is no letterboxing; only a photo wider than its column is cropped. Beside the bottom form they fill the form's height. Pauses off screen, on drag, in a hidden tab and for reduced motion.
 - **Icons**: solid Font Awesome through `<Icon name />`, `currentColor`, 18px default. A new Font Awesome icon must be added to both `Icon.tsx` and `solid-icons.dev.ts`, or the dev server breaks. Hero trust points use inline 24px stroke icons.
 - **Text links**: orange 2px underline that grows from the left on hover and focus. Add new link groups to the shared selector lists in `styles.css`.
 
 ## Motion
 
-- Restrained: 125ms ease-out hovers, opacity-only reveals, 150–180ms dialog and menu transitions. The process timeline is slower (450ms) on purpose.
+- Restrained: 125ms ease-out hovers, opacity-only reveals, 150–180ms dialog and menu transitions. The process timeline (450ms) and section heading underlines (420ms, drawn from the left after a 500ms delay) are slower on purpose.
 - Add `data-reveal-group=""` to a content block to fade it in once; add `data-reveal-children=""` to fade its direct children instead. Keep it off section backgrounds, which should stay steady.
 - `data-reveal-on-open` fades dialogs and the sticky bar form.
 - Everything must respect `prefers-reduced-motion`, in CSS and in any JS timers or scrolling.
@@ -95,7 +96,7 @@ Recurring literals without tokens; reuse these rather than adding near-duplicate
 
 ## Copy and content
 
-- Headings and most buttons use title case ("What's Included", "See Our Work"); the quote label is "Get a FREE quote", with "FREE" capitalized.
+- Headings and most buttons use title case ("Our Home Remodeling Process", "See Our Work"); the quote label is "Get a FREE quote", with "FREE" capitalized.
 - Voice is plain, second person and specific about planning; avoid price or timeline promises.
 - Business details live in `src/content/site.json`, reviews in `src/content/reviews.json`, services and FAQs in `src/shared/service-routes.ts`, page titles and descriptions in `src/shared/pages.ts`. Do not hardcode them in components.
 - Community pages reuse `Home` with a `location` prop.
@@ -107,4 +108,3 @@ Recurring literals without tokens; reuse these rather than adding near-duplicate
 ## Known inconsistencies
 
 - `--radius-tight` is used in `navigation.css` but never defined, so dropdown links have square corners.
-- The README photo section describes older files (`remodel-*`, `kitchen.jpg`); `scripts/prepare-photos.mjs` and `content.ts` show the current `project-*` set.

@@ -24,3 +24,13 @@ dialog[open][data-reveal-on-open] {
     opacity: 1 !important;
   }
 }
+
+/* Draw heading underlines from the left once their section heading has faded in. */
+.section-head[data-reveal] :is(.pencil-underline, .estimate-free-mark)::after { transform-origin: left center; }
+@media (prefers-reduced-motion: no-preference) {
+  .section-head[data-reveal="ready"] :is(.pencil-underline, .estimate-free-mark)::after { transform: scaleX(0); }
+  .section-head:is([data-reveal="running"], [data-reveal="done"]) :is(.pencil-underline, .estimate-free-mark)::after {
+    transform: scaleX(1);
+    transition: transform 420ms ease-out 500ms;
+  }
+}

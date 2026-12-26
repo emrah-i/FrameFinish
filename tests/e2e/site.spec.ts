@@ -72,10 +72,10 @@ test('shows matching business hours and accessible footer social links', async (
   const footerColor = await terms.evaluate(link => getComputedStyle(link).color);
   const orange = await hours.locator('svg').evaluate(icon => getComputedStyle(icon).color);
   const profiles = [
-    ['Facebook', 'https://www.facebook.com/'],
-    ['Instagram', 'https://www.instagram.com/'],
-    ['LinkedIn', 'https://www.linkedin.com/'],
+    ['Facebook', 'https://www.facebook.com/people/Frame-Finish-Home-Remodeling/61596722698211/'],
+    ['LinkedIn', 'https://www.linkedin.com/company/frame-finish-home-remodeling'],
   ];
+  await expect(footer.getByRole('link', { name: 'Instagram' })).toHaveCount(0);
   for (const [name, href] of profiles) {
     const link = footer.getByRole('link', { name });
     await expect(link).toHaveAttribute('href', href);
@@ -89,12 +89,12 @@ test('shows matching business hours and accessible footer social links', async (
       await expect(link).toHaveCSS('color', orange);
     }
   }
-  await terms.focus();
+  await footer.getByRole('link', { name: 'Privacy Policy' }).focus();
   // WebKit's default keyboard navigation uses Option+Tab to reach links.
-  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
-  const facebook = footer.getByRole('link', { name: 'Facebook' });
-  await expect(facebook).toBeFocused();
-  await expect(facebook).toHaveCSS('color', orange);
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab');
+  const linkedIn = footer.getByRole('link', { name: 'LinkedIn' });
+  await expect(linkedIn).toBeFocused();
+  await expect(linkedIn).toHaveCSS('color', orange);
   if (!isMobile) {
     for (const [name, href] of profiles) {
       await page.context().route(href, route => route.fulfill({ body: name, contentType: 'text/plain' }));
@@ -128,7 +128,8 @@ test('navigates between services, contact, legal pages, and the not-found recove
   await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
   await nav.getByRole('button', { name: 'Services', exact: true }).click();
   await nav.getByRole('link', { name: 'Kitchens', exact: true }).click();
-  await expect(page).toHaveURL(/\/services\/kitchen$/);
+  // Prerendered content shows before the menu is interactive, so wait for the page to load.
+  await page.waitForURL(/\/services\/kitchen$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Kitchen Remodeling/);
   if (isMobile) {
     await expect(nav).toBeHidden();
@@ -317,7 +318,7 @@ test('opens service details, switches FAQ answers, and operates the completed-wo
   await page.goto('/services/bathroom');
   await page.getByRole('link', { name: 'See Our Work' }).click();
   await expect(page).toHaveURL(/#featured-work$/);
-  const gallery = page.getByRole('region', { name: 'Our Featured Work' }).getByRole('group', { name: 'Bathroom remodeling projects' });
+  const gallery = page.getByRole('region', { name: 'Bathroom Remodeling Project Ideas for You' }).getByRole('group', { name: 'Bathroom remodeling projects' });
   await expect(gallery.locator('figcaption')).toHaveCount(0);
   const activePhoto = gallery.locator('button[tabindex="0"]');
   await expect(activePhoto).toHaveAccessibleName(/Completed bathroom/);
@@ -335,7 +336,7 @@ test('opens service details, switches FAQ answers, and operates the completed-wo
   await expect(image).toBeHidden();
   await expect(activePhoto).toBeFocused();
 
-  const faq = page.getByRole('region', { name: 'Frequently Asked Questions' });
+  const faq = page.getByRole('region', { name: 'Planning Your Bathroom Remodel? Start Here' });
   const [first, second] = await faq.getByRole('button').all();
   await expect(first).toHaveAttribute('aria-expanded', 'false');
   await first.press('Enter');
@@ -355,17 +356,18 @@ test('makes the process steps and production reviews usable', async ({ page }) =
   await page.getByRole('link', { name: 'See Our Work' }).click();
   await expect(page).toHaveURL(/#why-choose-us$/);
   const inspiration = page.getByRole('group', { name: 'Remodeling inspiration' });
-  await expect.poll(() => inspiration.locator('figure img').evaluateAll(images =>
-    new Set(images.map(image => image.getAttribute('src'))).size)).toBe(19);
+  // Playwright's Firefox crashes here if this polls the images with evaluateAll().
+  await expect.poll(() => inspiration.evaluate(group =>
+    new Set(Array.from(group.querySelectorAll('figure img'), image => image.getAttribute('src'))).size)).toBe(19);
   await expect(inspiration.locator('figcaption').first()).toHaveText('Kitchen Remodeling');
   await expect(inspiration.locator('figcaption').nth(1)).toHaveText('Bathroom Remodeling');
   await expect(inspiration.locator('figcaption').nth(2)).toHaveText('Basement Remodeling');
-  const returning = page.getByRole('group', { name: 'Why Homeowners Keep Returning' })
+  const returning = page.getByRole('group', { name: 'Real Homes, Real Remodeling Results' })
     .getByRole('group', { name: 'Completed remodeling projects' });
-  await expect.poll(() => returning.locator('figure img').evaluateAll(images =>
-    new Set(images.map(image => image.getAttribute('src'))).size)).toBe(19);
+  await expect.poll(() => returning.evaluate(group =>
+    new Set(Array.from(group.querySelectorAll('figure img'), image => image.getAttribute('src'))).size)).toBe(19);
   await expect(returning).toHaveClass(/media-carousel--services/);
-  const process = page.getByRole('region', { name: 'How Our Home Remodeling Process Works' });
+  const process = page.getByRole('region', { name: 'Our Home Remodeling Process' });
   const first = process.getByRole('button', { name: /Step 1/ });
   const third = process.getByRole('button', { name: /Step 3/ });
   await expect(first).toHaveAttribute('aria-current', 'step');
@@ -373,14 +375,18 @@ test('makes the process steps and production reviews usable', async ({ page }) =
   await expect(third).toHaveAttribute('aria-current', 'step');
   await expect(first).not.toHaveAttribute('aria-current', 'step');
 
-  const reviews = page.getByRole('region', { name: 'What Homeowners Say About Our Services' });
+  const reviews = page.getByRole('region', { name: 'Remodeling Reviews from Homeowners Like You' });
   const items = reviews.getByRole('listitem');
   const more = reviews.getByRole('button', { name: 'Load More' });
   const batchSize = await page.evaluate(() => innerWidth <= 540 ? 3 : innerWidth <= 940 ? 6 : 8);
   await expect(items).toHaveCount(batchSize);
-  for (const platform of ['Google', 'Facebook', 'Yelp']) {
+  for (const [platform, href] of [
+    ['Google', 'https://www.google.com/'],
+    ['Facebook', 'https://www.facebook.com/people/Frame-Finish-Home-Remodeling/61596722698211/'],
+    ['Yelp', 'https://www.yelp.com/'],
+  ]) {
     const action = reviews.getByRole('link', { name: `Review on ${platform}` });
-    await expect(action).toHaveAttribute('href', `https://www.${platform.toLowerCase()}.com/`);
+    await expect(action).toHaveAttribute('href', href);
     await expect(action).toHaveAttribute('target', '_blank');
   }
   await more.click();
@@ -394,7 +400,7 @@ test('links the animated hero review badge to the production reviews', async ({ 
   await expect(badge).toHaveCSS('transition-property', /background-color.*transform|transform.*background-color/);
   await badge.click();
   await expect(page).toHaveURL(/#customer-reviews$/);
-  await expect(page.getByRole('region', { name: 'What Homeowners Say About Our Services' })).toBeInViewport();
+  await expect(page.getByRole('region', { name: 'Remodeling Reviews from Homeowners Like You' })).toBeInViewport();
 });
 
 test.describe('with JavaScript disabled', () => {
@@ -473,13 +479,15 @@ test('uses the Oklahoma County homepage title and provides project-specific time
   await page.goto('/');
   await expect(page).toHaveTitle('Home Remodeling in Oklahoma County, OK | Frame and Finish Home Remodeling');
   await expect(page.locator('#hero-title')).toHaveText('Home Remodeling Experts in Oklahoma County, OK');
-  for (const [service, question] of [
-    ['kitchen', 'How long does a kitchen remodel take?'],
-    ['bathroom', 'How long does a bathroom remodel take?'],
-    ['basement-remodeling', 'How long does basement remodeling take?'],
+  for (const [service, name, question, costQuestion] of [
+    ['kitchen', 'Kitchen', 'How long does a kitchen remodel take?', 'How much does a kitchen remodel cost?'],
+    ['bathroom', 'Bathroom', 'How long does a bathroom remodel take?', 'How much does a bathroom remodel cost?'],
+    ['basement-remodeling', 'Basement', 'How long does basement remodeling take?', 'How much does basement remodeling cost?'],
   ]) {
     await page.goto('/services/' + service);
-    const faq = page.getByRole('region', { name: 'Frequently Asked Questions' });
+    const faq = page.getByRole('region', { name: `Planning Your ${name} Remodel? Start Here` });
+    await expect(faq.getByRole('button')).toHaveCount(4);
+    await expect(faq.getByRole('button', { name: costQuestion, exact: true })).toBeVisible();
     const button = faq.getByRole('button', { name: question, exact: true });
     await expect(button).toHaveAttribute('aria-expanded', 'false');
     await button.click();
@@ -540,7 +548,7 @@ test('redirects former flooring and basement finishing pages and shows basement 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Basement Remodeling in Oklahoma County, OK');
   await expect(page).toHaveTitle(/Basement Remodeling in Oklahoma County, OK/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /basement remodeling in Oklahoma County, OK/);
-  const ideas = page.getByRole('region', { name: 'Our Featured Work' });
+  const ideas = page.getByRole('region', { name: 'Basement Remodeling Project Ideas for You' });
   await page.getByRole('link', { name: 'See Our Work' }).click();
   await expect(page).toHaveURL(/#featured-work$/);
   await expect(ideas).toBeInViewport();

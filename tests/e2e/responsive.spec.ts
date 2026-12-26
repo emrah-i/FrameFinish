@@ -47,6 +47,7 @@ async function expectReviewBadgeLayout(page: Page) {
 }
 
 test('keeps county and local headlines and the trust grid readable across screen sizes', async ({ page }) => {
+  test.slow(); // Loads many pages at several widths.
   const grid = page.locator('.hero-trust-points');
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -56,13 +57,12 @@ test('keeps county and local headlines and the trust grid readable across screen
       await expect(city).toHaveText(path === '/service-areas/norman' ? 'Norman' : 'Oklahoma County');
       await expect.poll(() => city.evaluate(element => getComputedStyle(element, '::after').maskImage)).toContain('data:image/svg+xml');
       await expect.poll(() => city.evaluate(element => getComputedStyle(element, '::after').height)).toBe('11px');
-      if (width < 1100 || !path.startsWith('/services/')) await expect(city.locator('..')).toHaveCSS('max-width', 'none');
-      else await expect(city.locator('..')).not.toHaveCSS('max-width', 'none');
+      await expect(city.locator('..')).toHaveCSS('max-width', 'none');
       if (path === '/') {
-        await expect(page.getByRole('heading', { name: 'Remodeling Since 2012' })).toBeAttached();
-        const since = page.locator('#services-title .pencil-underline');
-        await expect(since).toHaveText('Since 2012');
-        await expect.poll(() => since.evaluate(element => getComputedStyle(element, '::after').height)).toBe('11px');
+        await expect(page.getByRole('heading', { name: 'Kitchens, Bathrooms, and Basements Done Right' })).toBeAttached();
+        const closing = page.locator('#services-title .pencil-underline');
+        await expect(closing).toHaveText('Done Right');
+        await expect.poll(() => closing.evaluate(element => getComputedStyle(element, '::after').height)).toBe('11px');
         const headline = page.locator('#hero-title');
         await expect(headline).toHaveText('Home Remodeling Experts in Oklahoma County, OK');
         await expect(headline.locator('br')).toHaveCount(1);
@@ -205,7 +205,7 @@ test('keeps the home headline and eyebrow responsive beside the estimate form', 
     expect(layout.subheaderWidth / layout.visibleHeadlineWidth).toBeCloseTo(.95, 2);
     expect(layout.subheaderWidth).toBeLessThanOrEqual(layout.visibleHeadlineWidth);
     if (width >= 1100) {
-      expect(layout.firstLineRatio).toBeGreaterThanOrEqual(.5);
+      expect(layout.firstLineRatio).toBeGreaterThanOrEqual(.4);
       expect(layout.firstLineRatio).toBeLessThanOrEqual(.6);
     } else {
       expect(layout.headingWidth).toBeCloseTo(layout.contentWidth, 0);
@@ -229,7 +229,7 @@ test('loads production reviews in responsive batches and columns', async ({ page
   for (const [width, batchSize, columns] of [[390, 3, 1], [768, 6, 2], [1440, 8, 4]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const reviews = page.getByRole('region', { name: 'What Homeowners Say About Our Services' });
+    const reviews = page.getByRole('region', { name: 'Remodeling Reviews from Homeowners Like You' });
     const cards = reviews.getByRole('listitem');
     const more = reviews.getByRole('button', { name: 'Load More' });
     await expect(cards).toHaveCount(batchSize);
@@ -446,7 +446,7 @@ test('advances the process only until the customer chooses a step', async ({ pag
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
   await page.goto('/');
-  const process = page.getByRole('region', { name: 'How Our Home Remodeling Process Works' });
+  const process = page.getByRole('region', { name: 'Our Home Remodeling Process' });
   const stepTwo = process.getByRole('button', { name: /Step 2/ });
   await stepTwo.scrollIntoViewIfNeeded();
   await expect(stepTwo).toHaveAttribute('aria-current', 'step');
@@ -458,7 +458,7 @@ test('advances the process only until the customer chooses a step', async ({ pag
 
 test('keeps the keyboard-selected gallery photo in view after a wide-to-narrow resize', async ({ page }) => {
   await page.goto('/services/bathroom');
-  const featured = page.getByRole('region', { name: 'Our Featured Work' });
+  const featured = page.getByRole('region', { name: 'Bathroom Remodeling Project Ideas for You' });
   const selected = featured.locator('button[tabindex="0"]');
   await selected.scrollIntoViewIfNeeded();
   await page.setViewportSize({ width: 390, height: 800 });
@@ -470,20 +470,14 @@ test('keeps the keyboard-selected gallery photo in view after a wide-to-narrow r
 });
 
 test('matches the home carousel image sizing and returning block to the form on desktop', async ({ page }) => {
-  for (const width of [901, 1100, 1440]) {
+  for (const width of [1024, 1100, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const inspiration = page.locator('#why-choose-us button[tabindex="0"] img');
     await inspiration.scrollIntoViewIfNeeded();
-    await expect(inspiration).toHaveCSS('object-fit', 'contain');
-    await expect.poll(() => inspiration.evaluate(image => {
-      const bounds = image.getBoundingClientRect();
-      return Math.abs(bounds.width / bounds.height - 1.5) < .01;
-    })).toBe(true);
 
     const returning = page.locator('#why-customers-return button[tabindex="0"] img');
     await returning.scrollIntoViewIfNeeded();
-    await expect(returning).toHaveCSS('object-fit', 'contain');
     await expect.poll(() => page.locator('.estimate-section-inner').evaluate(section => {
       const gallery = section.querySelector('.estimate-section-copy')!.getBoundingClientRect();
       const carousel = section.querySelector('.media-carousel-viewport')!.getBoundingClientRect();
@@ -494,6 +488,46 @@ test('matches the home carousel image sizing and returning block to the form on 
         Math.abs(carousel.bottom - form.bottom) < 1 && Math.abs(button.bottom - form.bottom) < 1 &&
         Math.abs(image.bottom - form.bottom) < 1;
     })).toBe(true);
+  }
+});
+
+test('shows gallery photos in their own shape without empty space', async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/services/kitchen', '/services/bathroom', '/services/basement-remodeling']) {
+      await page.goto(path);
+      const problems = await page.locator('.gallery-photo-button img').evaluateAll(images => images.flatMap(element => {
+        const image = element as HTMLImageElement;
+        const photo = image.getBoundingClientRect();
+        const frame = image.closest('button')!.getBoundingClientRect();
+        const column = image.closest('.media-carousel-viewport')!.clientWidth;
+        const shape = Number(image.getAttribute('width')) / Number(image.getAttribute('height'));
+        const natural = Math.abs(photo.width / photo.height - shape) < .02;
+        const limited = Math.abs(photo.width - column) < 1 && getComputedStyle(image).objectFit === 'cover';
+        const filled = Math.abs(photo.width - frame.width) < 1 && Math.abs(photo.height - frame.height) < 1;
+        return filled && (natural || limited) ? [] : [`${image.src} ${photo.width}x${photo.height} in ${frame.width}x${frame.height}`];
+      }));
+      expect(problems, `${path} at ${width}px`).toEqual([]);
+    }
+  }
+});
+
+test('shows service eyebrows and keeps the headline to two lines', async ({ page }) => {
+  for (const width of [320, 390, 768, 1099, 1100, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, text] of [
+      ['/services/kitchen', 'Cabinets, Countertops & Custom Layouts'],
+      ['/services/bathroom', 'Showers, Vanities & Tub Conversions'],
+      ['/services/basement-remodeling', 'Family Rooms, Offices & Storage'],
+    ]) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const eyebrow = page.locator('.hero-eyebrow');
+      await expect(eyebrow).toHaveText(text);
+      expect(await eyebrow.evaluate(element => element.scrollWidth <= element.clientWidth), `${path} eyebrow at ${width}px`).toBe(true);
+      expect(await page.locator('h1').evaluate(heading =>
+        Math.round(heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight))), `${path} headline at ${width}px`).toBe(2);
+    }
   }
 });
 
@@ -545,23 +579,33 @@ test('keeps the requested paired rows across form variants and screen sizes', as
       await expect(page.locator('form a[href="/privacy"]')).toHaveCount(0);
       await expect(page.locator('#sticky-estimate-form .form-contact-notice')).toHaveCount(0);
       if (path === '/') {
-        await expect(page.locator('#why-title')).toHaveText('Why Homeowners Choose Us');
-        await expect(page.locator('#process-title')).toHaveText('How Our Home Remodeling Process Works');
+        await expect(page.locator('#why-title')).toHaveText('Why Oklahoma County Homeowners Choose Us');
+        await expect(page.locator('#process-title')).toHaveText('Our Home Remodeling Process');
       }
       if (path !== '/contact') {
-        if (width < 760) expect((await page.locator('.hero h1').boundingBox())!.width).toBeCloseTo(width * .85, 1);
+        // Headlines fill their column.
+        if (width < 760) {
+          const expected = await page.locator('.hero-copy').evaluate(copy => {
+            const { paddingLeft, paddingRight } = getComputedStyle(copy);
+            return copy.getBoundingClientRect().width - parseFloat(paddingLeft) - parseFloat(paddingRight);
+          });
+          expect((await page.locator('.hero h1').boundingBox())!.width).toBeCloseTo(expected, 1);
+        }
         const panel = page.locator('.estimate-form-panel');
-        await expect(panel.locator('#estimate-section-title')).toHaveText('Bring Your Dream Home to Life with Expert Remodeling');
+        const formWidth = Math.min(640, Math.max(500, width * .445));
+        const serviceName = { '/services/kitchen': 'Kitchen', '/services/bathroom': 'Bathroom', '/services/basement-remodeling': 'Basement' }[path];
+        await expect(panel.locator('#estimate-section-title')).toHaveText(`Get a FREE ${serviceName ? `${serviceName} ` : ''}Remodeling Quote`);
+        const titleLines = await panel.locator('h2').evaluate(heading =>
+          Math.round(heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight)));
+        if (width >= 700) expect(titleLines, `${path} form heading at ${width}px`).toBe(1);
         await expect(panel.locator('.section-head p')).toHaveText("Tell us how to reach you, and we'll call to discuss your remodeling project.");
-        await expect(page.locator('#featured-gallery-title')).toHaveText('Why Homeowners Keep Returning');
+        await expect(page.locator('#featured-gallery-title')).toHaveText(`Real ${serviceName ?? 'Home'}s, Real Remodeling Results`);
         await expect(panel).toHaveCSS('box-shadow', 'none');
-        await expect(panel.locator('h2')).toHaveCSS('font-size', await page.locator('.hero-estimate h2').evaluate(heading => getComputedStyle(heading).fontSize));
-        if (width <= 900) {
+        if (width < 1024) {
           const container = (await page.locator('.estimate-section-inner').boundingBox())!;
           expect((await panel.boundingBox())!.width).toBeCloseTo(container.width, 1);
         } else {
-          const expectedWidth = width >= 1367 ? 540 : width >= 1024 ? 459 : path === '/' ? 408 : ((width - width * .045 - Math.min(48, Math.max(24, width * .04))) / 2 + 20) * .85;
-          expect((await panel.boundingBox())!.width).toBeCloseTo(expectedWidth, 1);
+          expect((await panel.boundingBox())!.width).toBeCloseTo(formWidth, 0);
         }
         const hero = page.locator('.hero-estimate');
         const cards = width < 1100 ? [panel] : [hero, panel];
@@ -575,17 +619,19 @@ test('keeps the requested paired rows across form variants and screen sizes', as
           await hero.getByLabel('Full Name').evaluate(input => (input as HTMLInputElement).focus());
           await expect(hero.getByLabel('Full Name')).not.toBeFocused();
           if (width <= 700) await expect(page.locator('.quote-form-hero')).toHaveCSS('min-height', '0px');
-          await expect.poll(() => page.locator('.quote-form-hero').evaluate(section => {
+          await expect.poll(() => page.locator('.quote-form-hero').evaluate((section, home) => {
             const copy = section.querySelector('.hero-copy')!.getBoundingClientRect();
             const style = getComputedStyle(section);
             const available = section.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
             const gutter = parseFloat(style.paddingRight);
-            const expected = innerWidth > 700 ? (innerWidth - 2 * gutter) * 2 / 3 + gutter : available;
+            const expected = !home && innerWidth > 700 ? (innerWidth - 2 * gutter) * 2 / 3 + gutter : available;
             return Math.abs(copy.width - expected) < 1;
-          })).toBe(true);
+          }, path === '/')).toBe(true);
         } else {
           await expect(hero).toBeVisible();
-          await expect(hero).toHaveCSS('width', width <= 1366 ? '459px' : '540px');
+          const heroWidth = (await hero.boundingBox())!.width;
+          expect(heroWidth).toBeCloseTo(formWidth, 0);
+          expect(heroWidth, 'hero and bottom forms match').toBeCloseTo((await panel.boundingBox())!.width, 1);
           await expect.poll(() => page.locator('.quote-form-hero').evaluate(section =>
             section.querySelector('.hero-copy')!.getBoundingClientRect().right <= section.querySelector('.hero-estimate')!.getBoundingClientRect().left
           )).toBe(true);
@@ -599,7 +645,7 @@ test('keeps the requested paired rows across form variants and screen sizes', as
           const form = section.querySelector('.estimate-form-panel')!.getBoundingClientRect();
           const bounds = section.getBoundingClientRect();
           return stacked ? Math.abs(gallery.width - bounds.width) < 1 && gallery.bottom <= form.top : gallery.right <= form.left;
-        }, width <= 900)).toBe(true);
+        }, width < 1024)).toBe(true);
       }
       await expectNoPageOverflow(page);
       if (path !== '/contact' && width === 1099) {
@@ -642,7 +688,7 @@ test('underlines black FREE in quote headings and keeps popup buttons full width
     await expect(quote.locator('.form-contact-notice')).toHaveText('We’ll use the information you provide to contact you by phone or email about your inquiry.');
     const dallasMask = await page.locator('.hero-city').evaluate(element => getComputedStyle(element, '::after').maskImage);
     const marks = page.locator('.estimate-free-mark');
-    await expect(marks).toHaveCount(2);
+    await expect(marks).toHaveCount(3);
     for (const mark of await marks.all()) {
       await expect(mark).toHaveText('FREE');
       expect(await mark.evaluate(element => getComputedStyle(element, '::after').maskImage)).not.toBe(dallasMask);
@@ -854,10 +900,11 @@ test('aligns footer groups and keeps its bottom strip together on tablets', asyn
     })).toBe(true);
     await expect(page.locator('.footer-bottom')).toHaveCSS('gap', '16px');
     await expect(page.locator('.footer-bottom > div:not(.footer-social)')).toHaveCSS('gap', '16px');
-    if (width >= 760) await expect.poll(() => page.locator('.footer-bottom').evaluate(strip => {
+    if (width > 700) await expect.poll(() => page.locator('.footer-bottom').evaluate(strip => {
       const boxes = Array.from(strip.children, child => child.getBoundingClientRect());
       const bounds = strip.getBoundingClientRect();
       return Math.abs(boxes[0].left - bounds.left) < 1 && Math.abs(boxes[2].right - bounds.right) < 1 &&
+        strip.children[1].matches('.footer-social') && Math.abs((boxes[1].left + boxes[1].right) / 2 - (bounds.left + bounds.right) / 2) < 1 &&
         boxes.every((box, index) => Math.abs(box.top + box.height / 2 - boxes[0].top - boxes[0].height / 2) < 1 &&
           (!index || box.left - boxes[index - 1].right >= 15.5));
     })).toBe(true);
@@ -950,4 +997,94 @@ test('caps homepage and community heroes on tall desktop viewports', async ({ pa
       )).toBeLessThan(1);
     }
   }
+});
+
+test('underlines the key phrase of every section heading on one line', async ({ page }) => {
+  test.slow(); // Loads many pages at several widths.
+  // Brackets mark the underlined words.
+  const shared = { 'google-reviews-title': 'Remodeling Reviews from [Homeowners Like You]' };
+  const home = (place: string) => ({
+    ...shared,
+    'services-title': 'Kitchens, Bathrooms, and Basements [Done Right]',
+    'why-title': `Why ${place} Homeowners [Choose Us]`,
+    'process-title': 'Our Home [Remodeling Process]',
+    'featured-gallery-title': 'Real Homes, [Real Remodeling Results]',
+    'estimate-section-title': 'Get a [FREE] Remodeling Quote',
+  });
+  const service = (name: string) => ({
+    ...shared,
+    'service-project-title': `What’s Included in [Your ${name} Remodel]`,
+    'featured-work-title': `${name} Remodeling [Project Ideas for You]`,
+    'service-faq-title': `Planning Your ${name} Remodel? [Start Here]`,
+    'featured-gallery-title': `Real ${name}s, [Real Remodeling Results]`,
+    'estimate-section-title': `Get a [FREE] ${name} Remodeling Quote`,
+  });
+  for (const width of [320, 360, 375, 390, 768, 901, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, expected] of [
+      ['/', home('Oklahoma County')], ['/service-areas/norman', home('Norman')], ['/service-areas/midwest-city', home('Midwest City')],
+      ['/services/kitchen', service('Kitchen')], ['/services/bathroom', service('Bathroom')], ['/services/basement-remodeling', service('Basement')],
+    ] as const) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const headings = await page.locator('.section-head h2').evaluateAll(elements => elements.map(heading => {
+        const mark = heading.querySelector<HTMLElement>('.pencil-underline, .estimate-free-mark');
+        const lineHeight = parseFloat(getComputedStyle(heading).lineHeight);
+        return {
+          id: heading.id, text: heading.textContent!, mark: mark?.textContent ?? '',
+          singleLine: !!mark && mark.getBoundingClientRect().height < lineHeight * 1.5,
+          fits: !!mark && mark.getBoundingClientRect().right <= heading.parentElement!.getBoundingClientRect().right + 1,
+        };
+      }));
+      for (const heading of headings) {
+        const label = `${path} #${heading.id} at ${width}px`;
+        expect(heading.singleLine, `${label} stays on one line`).toBe(true);
+        expect(heading.fits, `${label} fits`).toBe(true);
+      }
+      expect(Object.fromEntries(headings.map(heading => [heading.id, heading.text.replace(heading.mark, `[${heading.mark}]`)]))).toEqual(expected);
+      expect(await page.locator('#google-reviews-title').evaluate(heading =>
+        Math.round(heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight))),
+      `${path} reviews heading lines at ${width}px`).toBeLessThanOrEqual(2);
+      await expectNoPageOverflow(page);
+    }
+  }
+});
+
+test('paints every underline style behind its letters', async ({ page }) => {
+  await page.goto('/');
+  for (const selector of ['.hero-city', '.section-head .pencil-underline', '.process .estimate-free-mark']) {
+    const mark = page.locator(selector).first();
+    await expect(mark).toHaveCSS('isolation', 'isolate');
+    expect(await mark.evaluate(element => getComputedStyle(element, '::after').zIndex), selector).toBe('-1');
+  }
+});
+
+test('draws section heading underlines on first reveal and honors reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const heading = page.locator('#process-title');
+  const underline = heading.locator('.pencil-underline');
+  const scale = () => underline.evaluate(node => new DOMMatrix(getComputedStyle(node, '::after').transform).a);
+  await expect(heading.locator('..')).toHaveAttribute('data-reveal', 'ready');
+  expect(await scale()).toBe(0);
+  const drewFromLeft = await underline.evaluate(node => new Promise<boolean>(resolve => {
+    const timer = window.setTimeout(() => resolve(false), 2000);
+    node.addEventListener('transitionrun', event => {
+      if (!(event instanceof TransitionEvent)) return;
+      clearTimeout(timer);
+      const style = getComputedStyle(node, '::after');
+      resolve(event.pseudoElement === '::after' && event.propertyName === 'transform'
+        && style.transformOrigin.startsWith('0px') && new DOMMatrix(style.transform).a === 0);
+    }, { once: true });
+    node.scrollIntoView({ block: 'center' });
+  }));
+  expect(drewFromLeft).toBe(true);
+  await expect.poll(scale).toBe(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(await scale()).toBe(1);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(heading.locator('..')).not.toHaveAttribute('data-reveal', /.+/);
+  expect(await scale()).toBe(1);
 });

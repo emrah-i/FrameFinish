@@ -56,6 +56,8 @@ The release check warns when production verification is incomplete. Production p
 
 ## Photos and brand
 
-The supplied WebP files are AI-generated remodeling examples. To replace them, place approved 3:2 originals named `kitchen.jpg`, `bathroom.jpg`, `basement.jpg`, and `stair.jpg` in a source folder and run `npm run photos:prepare -- /path/to/approved-source-photos` with FFmpeg installed. Update photo descriptions in `src/shared/content.ts` to match the replacements. The header and footer use `public/images/frame-finish-logo-white.png`. The dark logo is `public/images/frame-finish-logo.png`.
+The gallery photos are real, completed remodeling projects. They are stored in `public/images` as `project-kitchen-*`, `project-bathroom-*`, and `project-basement-*` WebP files, each with a full-size version plus 480 and 960 px versions where the original is large enough.
 
-The estimate section uses illustrative before-and-after pairs in `public/images/remodel-*`, sized at 480 and 960 px per photo. The built-in image generator created same-angle diptychs of three fictional homes: a kitchen with cabinetry and countertop updates, a hall bathroom with new tile and vanity, and a living room with carpet replaced by oak planks. Each diptych was split into equal panels and cropped to 3:2. Use matched, approved photos and update the descriptions when replacing these examples.
+To replace or add photos, update the source list in `scripts/prepare-photos.mjs`, which expects one folder per project (such as `Kitchen 1/Kitchen 1.jpg` or `Bath 2/Bath 2.jpg`). Then run `npm run photos:prepare -- /path/to/approved-source-photos` with FFmpeg installed. Update the photo list, dimensions, and descriptions in `src/shared/content.ts` to match.
+
+The header and footer use `public/images/frame-finish-logo-white.png`. The dark logo is `public/images/frame-finish-logo.png`.

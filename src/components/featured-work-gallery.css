@@ -1,6 +1,6 @@
 .featured-gallery { min-width: 0; }
 
-@media (min-width: 901px) {
+@media (min-width: 1024px) {
   .estimate-section-copy,
   .featured-gallery {
     display: flex;
@@ -13,9 +13,11 @@
     flex-direction: column;
     min-height: 0;
   }
-  .featured-gallery .media-carousel-viewport { flex: 1; min-height: 0; }
+  .featured-gallery .media-carousel-viewport { flex: 1; min-height: 0; container-type: size; }
+  /* Fill the height beside the form, less any caption. */
+  .featured-gallery .media-carousel { --photo-height: calc(100cqb - var(--caption-height, 0px)); }
+  .featured-gallery .media-carousel:has(figcaption) { --caption-height: calc(var(--caption-size) * 1.5 + 8px); }
   .featured-gallery :is(.media-carousel-track, .media-carousel-item, figure) { height: 100%; }
   .featured-gallery figure { display: flex; flex-direction: column; }
   .featured-gallery .gallery-photo-button { flex: 1; min-height: 0; }
-  .featured-gallery .gallery-photo-button .home-carousel-photo { height: 100%; aspect-ratio: auto; }
 }
