@@ -81,7 +81,7 @@ export function Legal(props: { type: 'privacy' | 'terms' }) {
       <h2>Changes to This Policy</h2>
       <p>We may update this policy as our practices change. The current version will be posted on this page.</p>
     </Show>
-    <Show when={site.email}>{email => <><h2>Contact</h2><p>For questions, email <a href={`mailto:${email()}`}>{email()}</a>.</p></>}</Show>
+    <Show when={site.supportEmail}>{email => <><h2>Contact</h2><p>For questions, email <a href={`mailto:${email()}`}>{email()}</a>.</p></>}</Show>
   </main>;
 }
 

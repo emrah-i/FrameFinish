@@ -42,11 +42,11 @@ test('shows matching business hours and accessible footer social links', async (
   }
   const contact = page.getByRole('region', { name: 'Contact Information' });
   await expect(contact.locator('.contact-links > :is(a, span)')).toHaveText([
-    businessPhone, 'support@framefinishremodeling.com', businessAddress,
+    businessPhone, 'hello@framefinishremodeling.com', businessAddress,
   ]);
   for (const [name, href] of [
     [businessPhone, businessPhoneHref],
-    ['support@framefinishremodeling.com', 'mailto:support@framefinishremodeling.com'],
+    ['hello@framefinishremodeling.com', 'mailto:hello@framefinishremodeling.com'],
   ]) {
     const link = contact.getByRole('link', { name, exact: true });
     const text = link.locator('span');
@@ -430,6 +430,7 @@ test('keeps policy authorization and shows informational notices outside the sti
   for (const path of ['/privacy', '/terms']) {
     await page.goto(path);
     await expect(page.getByRole('main')).toContainText('By submitting any form on this website, you authorize Frame & Finish Remodeling to contact you by email or phone about your inquiry.');
+    await expect(page.getByRole('main').locator('a[href^="mailto:"]')).toHaveAttribute('href', 'mailto:support@framefinishremodeling.com');
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Privacy Policy' })).toBeVisible();
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Terms and Conditions' })).toBeVisible();
   }

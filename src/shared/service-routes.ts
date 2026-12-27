@@ -11,7 +11,7 @@ const serviceDetails = {
     navLabel: 'Kitchens',
     eyebrow: 'Cabinets, Countertops & Custom Layouts',
     pageTitle: 'Kitchen Remodeling in Oklahoma County, OK',
-    metaDescription: 'Plan a kitchen remodel in Oklahoma County, OK, with custom cabinetry, new countertops, lighting coordination, and layout changes. Request a free quote.',
+    metaDescription: 'Plan a kitchen remodel in Oklahoma County, OK, with custom cabinetry, new countertops, lighting, and layout changes.',
     summary: 'Plan a kitchen remodel around the way you cook, gather, and move through your home.',
     highlights: [
       { title: 'Custom Kitchen Design and Layout Planning', description: 'Plan where you prep, cook, and clean up, and make room for how people move through the kitchen.' },
@@ -32,7 +32,7 @@ const serviceDetails = {
     navLabel: 'Bathrooms',
     eyebrow: 'Showers, Vanities & Tub Conversions',
     pageTitle: 'Bathroom Remodeling in Oklahoma County, OK',
-    metaDescription: 'Explore bathroom remodeling in Oklahoma County, OK, including custom layouts, vanity cabinetry, shower remodels, and tub-to-shower conversions.',
+    metaDescription: 'Explore bathroom remodeling in Oklahoma County, OK, with custom vanities, shower remodels, and tub-to-shower conversions.',
     summary: 'Plan a bathroom update for easier routines, more useful storage, and the finishes you want.',
     highlights: [
       { title: 'Custom Bathroom Remodel and Layout Planning', description: 'Plan fixture placement, storage, and clearances around how you use the bathroom each day.' },
@@ -53,7 +53,7 @@ const serviceDetails = {
     navLabel: 'Basements',
     eyebrow: 'Family Rooms, Offices & Storage',
     pageTitle: 'Basement Remodeling in Oklahoma County, OK',
-    metaDescription: 'Plan basement remodeling in Oklahoma County, OK, with practical layouts, walls, ceilings, lighting, storage, and flooring. Request a free quote.',
+    metaDescription: 'Plan basement remodeling in Oklahoma County, OK, with practical layouts, walls, ceilings, lighting, storage, and flooring.',
     summary: 'Turn your unfinished basement into space for relaxing, working, or spending time together.',
     highlights: [
       { title: 'Layout and Framing', description: 'Plan room divisions and frame the space around how you want to use your basement.' },
