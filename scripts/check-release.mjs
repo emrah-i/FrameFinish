@@ -12,7 +12,7 @@ const issues = [];
 const requireSetting = (condition, message) => { if (!condition) issues.push(message); };
 const canonical = site.url ? new URL(site.url) : undefined;
 
-requireSetting(canonical?.protocol === 'https:' && production.vars.SITE_URL === canonical.origin, 'Set matching HTTPS origins in site.json and Wrangler.');
+requireSetting(canonical?.protocol === 'https:' && site.url === canonical.origin, 'Set url in site.json to the full HTTPS origin.');
 requireSetting(production.routes.some(route => route.custom_domain && route.pattern === canonical?.hostname), 'Configure the confirmed custom domain.');
 requireSetting(site.legalName && site.email, 'Confirm the legal business name and monitored email.');
 requireSetting(production.ratelimits?.some(binding => binding.name === 'RATE_LIMITER'), 'Configure the production RATE_LIMITER binding.');

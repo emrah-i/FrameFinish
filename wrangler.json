@@ -31,9 +31,6 @@
         { "pattern": "framefinishremodeling.com", "custom_domain": true },
         { "pattern": "www.framefinishremodeling.com", "custom_domain": true }
       ],
-      "vars": {
-        "SITE_URL": "https://framefinishremodeling.com"
-      },
       "ratelimits": [
         {
           "name": "RATE_LIMITER",
