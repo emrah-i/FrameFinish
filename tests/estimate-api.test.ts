@@ -29,9 +29,8 @@ const limit = vi.fn<NonNullable<Env['RATE_LIMITER']>['limit']>();
 const turnstile = vi.fn<typeof fetch>();
 const email = vi.fn<typeof fetch>();
 const env: Env = {
-  ASSETS: {} as Fetcher, ENVIRONMENT: 'production', SITE_URL: origin, RATE_LIMITER: { limit },
+  ASSETS: {} as Fetcher, SITE_URL: origin, RATE_LIMITER: { limit },
   TURNSTILE_SECRET_KEY: 'synthetic-secret', RESEND_API_KEY: 'synthetic-resend-key',
-  EMAIL_FROM: 'estimates@example.invalid', LEAD_EMAIL: 'owner@example.invalid',
 };
 
 beforeEach(() => {
@@ -72,7 +71,7 @@ it.each<{ label: string; status: number; body: unknown; headers?: Record<string,
   expect(email).not.toHaveBeenCalled();
 });
 
-it.each(['RATE_LIMITER', 'TURNSTILE_SECRET_KEY', 'RESEND_API_KEY', 'EMAIL_FROM', 'LEAD_EMAIL'] as const)(
+it.each(['RATE_LIMITER', 'TURNSTILE_SECRET_KEY', 'RESEND_API_KEY'] as const)(
   'returns a contact fallback when %s is missing', async binding => {
     const response = await submit(estimate, {}, { ...env, [binding]: undefined });
     expect(response.status).toBe(503);

@@ -19,7 +19,7 @@
   "businessHoursTimeZone": "Central Standard Time",
   "businessHoursTimeZoneShort": "CST",
   "coverageProvisional": false,
-  "turnstileSiteKey": "",
+  "turnstileSiteKey": "0x4AAAAAAHKc2-C9UDizxvjf",
   "serviceAreas": [
     {
       "name": "Oklahoma County, OK",

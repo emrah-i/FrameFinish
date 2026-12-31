@@ -11,7 +11,7 @@ const localHost = (host: string) => ['localhost', '127.0.0.1', '[::1]'].includes
 
 app.use('*', async (context, next) => {
   const url = new URL(context.req.url);
-  if (context.env.ENVIRONMENT === 'production' && site.url) {
+  if (context.env.ENVIRONMENT !== 'staging' && site.url) {
     const canonical = new URL(site.url);
     if (url.origin !== canonical.origin && (url.hostname === canonical.hostname || url.hostname === `www.${canonical.hostname}`)) {
       canonical.pathname = url.pathname;
@@ -20,7 +20,7 @@ app.use('*', async (context, next) => {
     }
   }
   await next();
-  if (context.env.ENVIRONMENT !== 'production' || preview) context.header('X-Robots-Tag', 'noindex, nofollow');
+  if (context.env.ENVIRONMENT === 'staging' || preview) context.header('X-Robots-Tag', 'noindex, nofollow');
   if (url.pathname.startsWith('/api/')) {
     context.header('Cache-Control', 'no-store');
     context.header('X-Content-Type-Options', 'nosniff');
@@ -46,8 +46,8 @@ app.post('/api/estimates', async context => {
   }
   const contentType = context.req.header('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
   if (contentType !== 'application/json') return context.json({ message: 'Send a JSON request.' }, 415);
-  if (!local && (env.ENVIRONMENT !== 'production' || preview)) return context.json(unavailable, 503);
-  if (!local && (!env.RATE_LIMITER || !env.TURNSTILE_SECRET_KEY || !site.turnstileSiteKey || !env.RESEND_API_KEY || !env.EMAIL_FROM || !env.LEAD_EMAIL)) {
+  if (!local && (env.ENVIRONMENT === 'staging' || preview)) return context.json(unavailable, 503);
+  if (!local && (!env.RATE_LIMITER || !env.TURNSTILE_SECRET_KEY || !site.turnstileSiteKey || !env.RESEND_API_KEY)) {
     return context.json(unavailable, 503);
   }
 

@@ -16,7 +16,6 @@ requireSetting(canonical?.protocol === 'https:' && production.vars.SITE_URL === 
 requireSetting(production.routes.some(route => route.custom_domain && route.pattern === canonical?.hostname), 'Configure the confirmed custom domain.');
 requireSetting(site.legalName && site.email, 'Confirm the legal business name and monitored email.');
 requireSetting(production.ratelimits?.some(binding => binding.name === 'RATE_LIMITER'), 'Configure the production RATE_LIMITER binding.');
-requireSetting(production.vars.EMAIL_FROM && production.vars.LEAD_EMAIL, 'Set the verified sender and monitored recipient.');
 
 if (issues.length) {
   console.error(['Production setup is incomplete.', ...issues.map(issue => `- ${issue}`)].join('\n'));

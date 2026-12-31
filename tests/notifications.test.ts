@@ -2,14 +2,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { disclosureVersion, marketingConsentText, marketingConsentVersion } from '../src/shared/content';
 import { estimateFormIds } from '../src/shared/estimates';
 import { sendEstimateEmails } from '../src/server/notifications';
+import { leadEmail } from '../src/server/email';
 import type { Env } from '../src/server/env';
 
 const env: Env = {
   ASSETS: {} as Fetcher,
-  ENVIRONMENT: 'production',
   RESEND_API_KEY: 'test-key',
-  EMAIL_FROM: 'estimates@example.invalid',
-  LEAD_EMAIL: 'owner@example.invalid',
 };
 const estimate = {
   key: '472e8c2d-74af-4791-b8ea-a2d880405e3b',
@@ -42,7 +40,7 @@ it('sends an internal record and separate confirmation with one stable provider 
   expect(retry?.body).toBe(init?.body);
   expect(new Headers(init?.headers).get('Idempotency-Key')).toContain(estimate.key);
   const [lead, receipt] = JSON.parse(init?.body as string);
-  expect(lead.to).toEqual([env.LEAD_EMAIL]);
+  expect(lead.to).toEqual([leadEmail]);
   expect(lead.reply_to).toBe(estimate.email);
   for (const value of [estimate.formId, estimateFormIds.hero, estimate.name, estimate.email, estimate.phone,
     estimate.zip, estimate.category, estimate.description, marketingConsentText, estimate.marketingConsentedAt]) {

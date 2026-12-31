@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "frame-finish",
+  "name": "framefinish",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-11-05",
   "workers_dev": false,
@@ -24,7 +24,7 @@
       "vars": { "ENVIRONMENT": "staging" }
     },
     "production": {
-      "name": "frame-finish",
+      "name": "framefinish",
       "workers_dev": false,
       "preview_urls": false,
       "routes": [
@@ -32,10 +32,7 @@
         { "pattern": "www.framefinishremodeling.com", "custom_domain": true }
       ],
       "vars": {
-        "ENVIRONMENT": "production",
-        "SITE_URL": "https://framefinishremodeling.com",
-        "EMAIL_FROM": "sales@framefinishremodeling.com",
-        "LEAD_EMAIL": "leads@framefinishremodeling.com"
+        "SITE_URL": "https://framefinishremodeling.com"
       },
       "ratelimits": [
         {
