@@ -155,8 +155,8 @@ test('navigates between services, contact, legal pages, and the not-found recove
   await expect(page).toHaveURL(/\/services\/bathroom$/);
 });
 
-test('opens every service area from the shared dropdown and serves a localized homepage', async ({ page, isMobile, request }) => {
-  const places = ['Oklahoma City, OK', 'Bethany, OK', 'Blanchard, OK', 'Choctaw, OK', 'Del City, OK', 'Edmond, OK', 'El Reno, OK', 'Forest Park, OK', 'Guthrie, OK', 'Harrah, OK', 'Midwest City, OK', 'Moore, OK', 'Mustang, OK', 'Newcastle, OK', 'Nichols Hills, OK', 'Norman, OK', 'Piedmont, OK', 'The Village, OK', 'Tuttle, OK', 'Warr Acres, OK', 'Yukon, OK'];
+test('opens every service area from its own page and serves a localized homepage', async ({ page, isMobile, request }) => {
+  const places = ['Oklahoma City, OK', 'Bethany, OK', 'Blanchard, OK', 'Choctaw, OK', 'Del City, OK', 'Edmond, OK', 'El Reno, OK', 'Forest Park, OK', 'Goldsby, OK', 'Harrah, OK', 'Midwest City, OK', 'Moore, OK', 'Mustang, OK', 'Newcastle, OK', 'Nichols Hills, OK', 'Norman, OK', 'Piedmont, OK', 'The Village, OK', 'Tuttle, OK', 'Warr Acres, OK', 'Yukon, OK'];
   await page.goto('/');
   const header = page.getByRole('banner');
   if (isMobile) await header.getByRole('button', { name: 'Open menu' }).click();
@@ -167,15 +167,15 @@ test('opens every service area from the shared dropdown and serves a localized h
   const servicesToggle = nav.getByRole('button', { name: 'Services', exact: true });
   await servicesToggle.click();
   await expect(nav.locator('[data-dropdown="services"]').getByRole('link')).toHaveText(['Kitchens', 'Bathrooms', 'Basements']);
-  const toggle = nav.getByRole('button', { name: 'Service Areas', exact: true });
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  if (isMobile) await toggle.tap();
-  else await toggle.press('ArrowDown');
-  await expect(servicesToggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  const links = nav.locator('[data-dropdown="service-areas"]').getByRole('link');
+  await expect(nav.getByRole('button', { name: 'Service Areas' })).toHaveCount(0);
+  await nav.getByRole('link', { name: 'Service Areas', exact: true }).click();
+  await expect(page).toHaveURL(/\/service-areas$/);
+  await expect(page).toHaveTitle('Service Areas | Frame & Finish Home Remodeling');
+  const areasLink = page.locator(`${isMobile ? '.mobile-nav' : '.desktop-nav'} a[href="/service-areas"]`);
+  await expect(areasLink).toHaveAttribute('aria-current', 'page');
+  const list = page.getByRole('main').getByRole('navigation', { name: 'Service areas' });
+  const links = list.getByRole('link');
   await expect(links).toHaveText(places);
-  if (!isMobile) await expect(links.first()).toBeFocused();
 
   const entries = await links.evaluateAll(items => items.map(link => ({ href: link.getAttribute('href')!, label: link.textContent!.trim() })));
   await Promise.all(entries.map(async ({ href, label }) => {
@@ -185,19 +185,98 @@ test('opens every service area from the shared dropdown and serves a localized h
     expect(html).toContain(`Home Remodeling in ${label} | Frame &amp; Finish Home Remodeling`);
   }));
 
-  if (!isMobile) {
-    await links.first().press('Escape');
-    await expect(toggle).toBeFocused();
-    await toggle.click();
-  }
-  await nav.getByRole('link', { name: 'Norman, OK', exact: true }).click();
+  await list.getByRole('link', { name: 'Norman, OK', exact: true }).click();
   await expect(page).toHaveURL(/\/service-areas\/norman$/);
   await expect(page).toHaveTitle('Home Remodeling in Norman, OK | Frame & Finish Home Remodeling');
+  await expect(areasLink).toHaveAttribute('data-current', '');
   const main = page.getByRole('main');
   await expect(main.locator('.hero-eyebrow')).toHaveText('Home remodeling in Norman, OK');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Home Remodeling Experts in Norman, OK');
   for (const id of ['services', 'why-choose-us', 'process', 'estimate-section']) {
     await expect(main.locator(`#${id}`)).toBeVisible();
+  }
+});
+
+test('shows the service area map and checks ZIP codes, cities, and addresses', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => requests.push(request.url()));
+  await page.goto('/service-areas');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Our Service Areas');
+  const map = main.getByRole('region', { name: 'Map of our Oklahoma County service area' });
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toHaveAttribute('data-ready', '');
+  await expect(map.locator('canvas')).toBeVisible();
+
+  const field = main.getByLabel('Not sure if you’re covered?');
+  const result = main.getByRole('status');
+  await expect(field).not.toBeFocused();
+  const pin = map.locator('.service-area-pin');
+  for (const [entry, message, pinned] of [
+    ['73072', 'Yes, we serve 73072.', 'ZIP code 73072: In our service area'],
+    ['norman', 'Yes, we serve Norman. View Norman', 'Norman, OK: In our service area'],
+    ['201 W Gray St, Norman, OK', 'Yes, we serve Norman. View Norman', 'Norman, OK: In our service area'],
+    ['73068', 'We serve part of 73068. Contact us to confirm your address.', 'ZIP code 73068: Partly in our service area'],
+    ['Luther', 'Yes, we serve Luther.', 'Luther, OK: In our service area'],
+    ['Noble, OK', 'Noble, OK isn’t in our service area. If you’re close by, contact us to ask.', 'Noble, OK: Outside our service area'],
+    ['Cleveland County', 'We serve part of Cleveland County. Contact us to confirm your address.', 'Cleveland County, OK: Partly in our service area'],
+    ['74801', '74801 isn’t in our service area. If you’re close by, contact us to ask.', 'ZIP code 74801: Outside our service area'],
+    ['74103', '74103 isn’t in our service area. If you’re close by, contact us to ask.', ''],
+    ['11621 N Santa Fe Ave', 'Add a city or ZIP code so we can check.', ''],
+  ]) {
+    await field.fill(entry);
+    await expect(result).toBeEmpty();
+    await field.press('Enter');
+    await expect(result).toHaveText(message);
+    if (pinned) await expect(pin).toHaveAttribute('aria-label', pinned);
+    else await expect(pin).toHaveCount(0);
+  }
+  // What a visitor types stays in the browser.
+  expect(requests.filter(url => /74103|73072|Gray/i.test(url))).toEqual([]);
+  await expect(page).toHaveURL(/\/service-areas$/);
+
+  await field.fill('Norman');
+  await main.getByRole('button', { name: 'Check', exact: true }).click();
+  await result.getByRole('link', { name: 'View Norman' }).click();
+  await expect(page).toHaveURL(/\/service-areas\/norman$/);
+});
+
+test('names the county when the map is clicked', async ({ page }) => {
+  await page.goto('/service-areas');
+  const map = page.getByRole('region', { name: 'Map of our Oklahoma County service area' });
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toHaveAttribute('data-ready', '');
+  const card = map.locator('.service-area-card');
+  // Each spot is a share of the map's width and height. The second click replaces the first label.
+  for (const [x, y, text] of [[.2, .8, 'Grady CountyWe serve Blanchard and Tuttle here'], [.06, .2, 'Canadian CountyWe serve El Reno, Mustang, Oklahoma City, Piedmont, and Yukon here']] as const) {
+    const box = (await map.boundingBox())!;
+    await expect(async () => {
+      await map.locator('canvas').click({ position: { x: box.width * x, y: box.height * y } });
+      await expect(card).toHaveText(text, { timeout: 1000 });
+    }).toPass();
+  }
+});
+
+test('keeps the service area list and map side by side, then stacked on tablets and phones', async ({ page }) => {
+  for (const width of [320, 390, 820, 1099, 1100, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/service-areas');
+    await expect.poll(() => page.locator('.service-areas-page').evaluate((main, stacked) => {
+      const copy = main.querySelector('.service-areas-copy')!.getBoundingClientRect();
+      const map = main.querySelector('.service-area-map')!.getBoundingClientRect();
+      const links = [...main.querySelectorAll('.service-area-list a')].map(link => link.getBoundingClientRect());
+      return links.length === 21 && links.every(link => link.height >= 44 && link.right <= copy.right + 1) &&
+        map.height >= 240 &&
+        // On desktop the towns sit in three tight columns.
+        (innerWidth < 1440 || new Set(links.map(link => link.left)).size === 3 && links.every(link => link.height < 46)) &&
+        // Beside the map, the search box fills its column and ends level with the map.
+        (stacked || Math.abs(main.querySelector('.coverage-check')!.getBoundingClientRect().right - copy.right) <= 1 &&
+          Math.abs(main.querySelector('.coverage-check')!.getBoundingClientRect().bottom - map.bottom) <= 1) && (stacked ? map.top >= copy.bottom : map.left >= copy.right && Math.abs(map.top - copy.top) < 1);
+    }, width < 1100)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    const map = page.locator('.service-area-map');
+    await map.scrollIntoViewIfNeeded();
+    await expect(map).toHaveAttribute('data-ready', '');
   }
 });
 
@@ -581,24 +660,13 @@ test('clears an obsolete flooring draft without losing contact details', async (
 });
 
 
-test('organizes Contact service areas after Business Hours and omits placeholder-generation labels', async ({ page }) => {
-  const towns = ['Oklahoma City, OK', 'Bethany, OK', 'Blanchard, OK', 'Choctaw, OK', 'Del City, OK', 'Edmond, OK', 'El Reno, OK', 'Forest Park, OK', 'Guthrie, OK', 'Harrah, OK', 'Midwest City, OK', 'Moore, OK', 'Mustang, OK', 'Newcastle, OK', 'Nichols Hills, OK', 'Norman, OK', 'Piedmont, OK', 'The Village, OK', 'Tuttle, OK', 'Warr Acres, OK', 'Yukon, OK'];
+test('limits Contact to contact details and omits placeholder-generation labels', async ({ page }) => {
   for (const width of [320, 390, 780, 1100, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/contact');
     const details = page.locator('.contact-details');
-    await expect(details.getByRole('heading', { level: 2 })).toHaveText(['Contact Information', 'Business Hours', 'Service Areas']);
-    const areas = page.locator('.contact-service-areas');
-    await expect(areas.getByRole('listitem')).toHaveText(towns);
-    await expect.poll(() => areas.locator('ul').evaluate(list => {
-      const items = Array.from(list.children).map(item => item.getBoundingClientRect());
-      const columns = [...new Set(items.map(item => item.left))].map(left => items.filter(item => item.left === left));
-      const count = list.getBoundingClientRect().width >= 360 ? 3 : 2;
-      const rows = count === 3 ? 7 : 11;
-      return columns.length === count && columns.every((column, index) =>
-        column.length === Math.min(rows, 21 - index * rows) && column[0].top === items[0].top &&
-        column.every((item, row) => !row || item.top >= column[row - 1].bottom));
-    })).toBe(true);
+    await expect(details.getByRole('heading', { level: 2 })).toHaveText(['Contact Information', 'Business Hours']);
+    await expect(page.getByRole('main').locator('a[href^="/service-areas"]')).toHaveCount(0);
     await expect(page.locator('.footer-service-areas')).toHaveCount(0);
     await expect.poll(() => page.locator('.contact-page').evaluate(main => {
       const bounds = main.getBoundingClientRect();
@@ -614,14 +682,6 @@ test('organizes Contact service areas after Business Hours and omits placeholder
           panel.left >= details.right && Math.abs(panel.right - bounds.right) < 1);
     })).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-  }
-  // Verify the switch follows list width, including the exact container breakpoint.
-  const areas = page.locator('.contact-service-areas');
-  for (const width of [359, 360, 361]) {
-    await areas.evaluate((element, width) => { element.style.width = `${width}px`; }, width);
-    await expect.poll(() => areas.locator('ul').evaluate(list =>
-      new Set(Array.from(list.children, item => item.getBoundingClientRect().left)).size
-    )).toBe(width < 360 ? 2 : 3);
   }
   for (const path of ['/', '/services/basement-remodeling']) {
     await page.goto(path);

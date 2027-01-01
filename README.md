@@ -54,6 +54,16 @@ The release check warns when production verification is incomplete. Production p
 4. To enable cookie-free page and performance metrics, add the hostname in Cloudflare Web Analytics and select manual setup. Set `FRAME_FINISH_ANALYTICS_TOKEN` to its public beacon token in the build environment and use `npm run deploy`. Local preview excludes the beacon. For search impressions and queries, verify the domain in Google Search Console and submit `/sitemap.xml` after launch.
 5. Verify the canonical host, estimate messages, and analytics after deploying. Google reviews are deferred for this referral model.
 
+## Service area map
+
+The Service Areas page lists the main communities in `serviceAreas` in `src/content/site.json`. The map fills those communities and all of Oklahoma County, and outlines every county that holds one. Add a county in `scripts/build-service-areas.mjs` if a new community falls outside them. After changing either list, rebuild the outlines and the ZIP codes used by the address checker:
+
+```sh
+npm run areas:build
+```
+
+The script downloads public-domain US Census boundaries and writes `service-area-map.json` and `service-area-coverage.json` in `src/content`. Street tiles come from [OpenFreeMap](https://openfreemap.org), which is free, needs no key, and has no uptime guarantee. If it is down, the outlines still appear on a plain background. The checker runs in the browser and sends nothing to a server. It pins the checked ZIP code or town on the map, listed or not, using Census points saved in `service-area-map.json`. An address is pinned at its ZIP code, or its city if it has no ZIP code, because finding the exact building would need an outside lookup service.
+
 ## Photos and brand
 
 The gallery photos are real, completed remodeling projects. They are stored in `public/images` as `project-kitchen-*`, `project-bathroom-*`, and `project-basement-*` WebP files, each with a full-size version plus 480 and 960 px versions where the original is large enough.

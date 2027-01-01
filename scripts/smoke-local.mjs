@@ -10,14 +10,15 @@ const servicePages = [
 ];
 const communities = [
   'Oklahoma City', 'Bethany', 'Blanchard', 'Choctaw', 'Del City', 'Edmond', 'El Reno', 'Forest Park',
-  'Guthrie', 'Harrah', 'Midwest City', 'Moore', 'Mustang', 'Newcastle', 'Nichols Hills', 'Norman',
-  'Piedmont', 'The Village', 'Tuttle', 'Warr Acres', 'Yukon',
+  'Goldsby', 'Harrah', 'Midwest City', 'Moore', 'Mustang', 'Newcastle', 'Nichols Hills',
+  'Norman', 'Piedmont', 'The Village', 'Tuttle', 'Warr Acres', 'Yukon',
 ].map(city => ({ city, path: `/service-areas/${city.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` }));
 const titleBrand = 'Frame &amp; Finish Home Remodeling';
 const pageTitlePrefixes = {
   '/': '',
   '/about': 'About Us',
   '/contact': 'Contact Us',
+  '/service-areas': 'Service Areas',
   '/privacy': 'Privacy Policy',
   '/terms': 'Terms and Conditions',
   '/services/kitchen': 'Kitchen Remodeling in Oklahoma County, OK',
@@ -87,7 +88,10 @@ for (const [path, prefix] of Object.entries(pageTitlePrefixes)) {
     assert.match(html, new RegExp(`<meta name="description" content="[^"]*${community.city}, OK`));
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.equal(new URL(canonical).pathname, path);
-    assert.match(html, new RegExp(`href="${path}" aria-current="page"`));
+    assert.match(html, /href="\/service-areas"[^>]*data-current/);
+  }
+  if (path === '/service-areas') {
+    for (const item of communities) assert.ok(html.includes(`href="${item.path}"`), `Missing ${item.city} from ${path}`);
   }
   if (servicePage) {
     assert.equal((html.match(/id="hero-estimate-form"/g) ?? []).length, 1);

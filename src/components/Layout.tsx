@@ -1,15 +1,14 @@
 import { createEffect, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { site } from '../shared/content';
-import { communityRoutes, findCommunityRoute } from '../shared/service-areas';
+import { serviceAreaPath } from '../shared/coverage';
+import { findCommunityRoute } from '../shared/service-areas';
 import { findServiceRoute, serviceRoutes } from '../shared/service-routes';
 import { EstimateTrigger } from './estimate/Estimate';
 import { StickyEstimate } from './estimate/StickyEstimate';
 import FooterOffers from './FooterOffers';
 import { Icon } from './Icon';
 
-const navigationBeforeDropdowns = [{ label: 'Home', href: '/' }];
-
-const navigationAfterDropdowns = [
+const pageNavigation = [
   { label: 'About Us', href: '/about' },
   { label: 'Contact Us', href: '/contact' },
 ];
@@ -19,7 +18,7 @@ const footerNavigation = [
   { label: 'Why Choose Us', href: '/#why-choose-us' },
   { label: 'Our Process', href: '/#process' },
   { label: 'Reviews', href: '/#customer-reviews' },
-  ...navigationAfterDropdowns,
+  ...pageNavigation,
 ];
 
 const socialLinks = [
@@ -31,12 +30,6 @@ const primaryArea = site.serviceAreas[0];
 const companyPhone = site.phone || (site.phonePlaceholder ? '740-555-0142' : '');
 const dialNumber = site.phone.replace(/[^+\d]/g, '').replace(/^\d{10}$/, '+1$&');
 const companyPhoneHref = dialNumber && !site.phonePlaceholder ? `tel:${dialNumber}` : undefined;
-
-export function ServiceAreaList() {
-  return <ul role="list"><For each={communityRoutes}>{community =>
-    <li><a href={community.href}>{community.label}</a></li>
-  }</For></ul>;
-}
 
 function Wordmark() {
   return <a class="wordmark" href="/" aria-label={site.businessName + ' home'}>
@@ -80,20 +73,19 @@ export function ContactLinks() {
 }
 
 type NavigationItem = { href: string; label: string };
-type DropdownId = 'services' | 'service-areas';
+type DropdownId = 'services';
 
 function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visible?: boolean; onNavigate?: () => void }) {
   const [openDropdown, setOpenDropdown] = createSignal<DropdownId>();
   const dropdowns: Partial<Record<DropdownId, HTMLDivElement>> = {};
   const triggers: Partial<Record<DropdownId, HTMLButtonElement>> = {};
   const panels: Partial<Record<DropdownId, HTMLDivElement>> = {};
-  const lastDropdownActivation: Record<DropdownId, number> = { services: -Infinity, 'service-areas': -Infinity };
+  const lastDropdownActivation: Record<DropdownId, number> = { services: -Infinity };
 
   createEffect(() => {
     if (props.variant === 'mobile' && !props.visible) {
       setOpenDropdown();
       lastDropdownActivation.services = -Infinity;
-      lastDropdownActivation['service-areas'] = -Infinity;
     }
   });
 
@@ -121,8 +113,8 @@ function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visib
     setOpenDropdown(open => open === id ? undefined : id);
   }
 
-  function NavLink(link: NavigationItem) {
-    return <a class="navigation-link" href={link.href} aria-current={props.path === link.href ? 'page' : undefined}
+  function NavLink(link: NavigationItem & { current?: boolean }) {
+    return <a class="navigation-link" href={link.href} aria-current={props.path === link.href ? 'page' : undefined} data-current={link.current ? '' : undefined}
       onClick={props.onNavigate}><span>{link.label}</span></a>;
   }
 
@@ -156,14 +148,12 @@ function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visib
   }
 
   return <>
-    <For each={navigationBeforeDropdowns}>{item => <NavLink {...item} />}</For>
+    <NavLink label="Home" href="/" />
     <Dropdown id="services" label="Services"
       items={serviceRoutes.map(service => ({ label: service.navLabel, href: service.href }))}
       current={serviceRoutes.some(service => service.href === props.path)} />
-    <Dropdown id="service-areas" label="Service Areas"
-      items={communityRoutes.map(community => ({ label: community.label, href: community.href }))}
-      current={communityRoutes.some(community => community.href === props.path)} />
-    <For each={navigationAfterDropdowns}>{item => <NavLink {...item} />}</For>
+    <NavLink label="Service Areas" href={serviceAreaPath} current={!!findCommunityRoute(props.path)} />
+    <For each={pageNavigation}>{item => <NavLink {...item} />}</For>
   </>;
 }
 
@@ -209,8 +199,7 @@ export function Header(props: { path: string }) {
       setMenu(false);
       if (focused) {
         const dropdown = serviceRoutes.some(service => service.href === focused.pathname)
-          ? 'services'
-          : communityRoutes.some(community => community.href === focused.pathname) ? 'service-areas' : undefined;
+          ? 'services' : undefined;
         const target = dropdown
           ? header.querySelector<HTMLButtonElement>(`.desktop-nav [data-dropdown="${dropdown}"] > button`)
           : Array.from(header.querySelectorAll<HTMLAnchorElement>('.desktop-nav > a')).find(link => link.href === focused.href);

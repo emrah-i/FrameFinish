@@ -52,11 +52,11 @@ Recurring literals without tokens; reuse these rather than adding near-duplicate
 - Start sections with `<SectionHeading id title description? />` and point the section's `aria-labelledby` at that id. Headings are left aligned.
 - Grids use `minmax(0, 1fr)` columns, 20px gaps for service cards, and `clamp()` gaps elsewhere.
 - CSS is written desktop first with mostly `max-width` queries. Main breakpoints:
-  - **1100px**: desktop nav, contact strip, hero form and sticky form appear. Below it: menu button and Call Now, no hero form. `Layout.tsx` also uses this value in `matchMedia`, so change both together.
+  - **1100px**: desktop nav, contact strip, hero form and sticky form appear. Below it: menu button and Call Now, no hero form, and the Service Areas page stacks. `Layout.tsx` also uses this value in `matchMedia`, so change both together.
   - **1023/1024**: estimate section stacks below 1024. **800**: service cards stack. **780**: contact, about and process stack.
   - **700/701**: hero and footer go to phone layout. **620**: phone gutters, dialogs near full width.
   - Reviews columns change at 940 and 540; `GoogleReviews.tsx` mirrors both in `matchMedia` for batch size.
-- Container queries handle the footer and contact service-area list.
+- Container queries handle the footer and the list on the Service Areas page.
 
 ## CSS conventions
 
@@ -76,6 +76,7 @@ Recurring literals without tokens; reuse these rather than adding near-duplicate
 - **Dialogs**: native `<dialog>` with `showModal()`, `.dialog-head` and `.dialog-close`; focus returns to the opener. Offer dialogs add a charcoal summary panel with an orange amount, hidden on small screens.
 - **Photos**: `<Photo image sizes />` with a `PhotoAsset` from `src/shared/content.ts`. Files are WebP: `{id}-480`, `{id}-960` (if wide enough), `{id}`. Set `priority` only on above-the-fold images.
 - **Carousels**: `LoopingMediaCarousel` (Embla auto-scroll plus lightbox). Photos in a row share `--photo-height` and keep their own shape through the image `width` and `height` attributes, so there is no letterboxing; only a photo wider than its column is cropped. Beside the bottom form they fill the form's height. Pauses off screen, on drag, in a hidden tab and for reduced motion.
+- **Service Areas page** (`/service-areas`): list of main communities (hubs only, not every town) with a quiet `CoverageCheck` below it on the left; `ServiceAreaMap` on the right. The map takes about half the screen width, is always as tall as the column beside it so it ends level with the search box, and opens framed on the served area. The list keeps tight 44px rows in three columns, and the gaps between the columns and before the map are all equal. Below 1100px it stacks in that order with a full-width map, so a pin appears just below its answer. The map outlines every county that holds a listed community, fills only what is served, and names the county on click. A check drops a `.service-area-pin` (brand color, gray when not covered) on any ZIP code or town near the map. Service Areas is a plain nav link, and community pages mark it with `data-current`. The map (MapLibre with OpenFreeMap tiles) is a lazy chunk, takes its color from `--service-area-color`, and still draws the outlines if the tiles fail. `src/shared/coverage.ts` checks ZIP codes, cities and addresses in the browser; never send what visitors type anywhere. After changing `serviceAreas` in `site.json`, run `npm run areas:build`.
 - **Icons**: solid Font Awesome through `<Icon name />`, `currentColor`, 18px default. A new Font Awesome icon must be added to both `Icon.tsx` and `solid-icons.dev.ts`, or the dev server breaks. Hero trust points use inline 24px stroke icons.
 - **Text links**: orange 2px underline that grows from the left on hover and focus. Add new link groups to the shared selector lists in `styles.css`.
 

@@ -214,15 +214,16 @@ textarea { resize: vertical; }
 :is(.site-footer, .contact-page) .contact-links svg { color: var(--color-orange); }
 .site-footer .contact-links a[href^="mailto:"] { white-space: nowrap; }
 .footer-main .contact-links { font-size: .91rem; }
-:is(.footer-main li a, .footer-bottom a:not(.footer-social a), .contact-links a > span, a.header-phone > span, .about-copy a:not(.button), .legal-page a, .contact-service-areas a, .offer-dialog-dismiss > span) {
+:is(.footer-main li a, .footer-bottom a:not(.footer-social a), .contact-links a > span, a.header-phone > span, .about-copy a:not(.button), .legal-page a, .service-area-list a > span, .offer-dialog-dismiss > span) {
   background: linear-gradient(var(--color-orange), var(--color-orange)) left bottom / 0% 2px no-repeat;
   transition: background-size var(--animation-duration) ease-out;
 }
 :is(.footer-main li a, .footer-bottom a:not(.footer-social a)):is(:hover, :focus-visible),
 .contact-links a:is(:hover, :focus-visible) > span,
 a.header-phone:is(:hover, :focus-visible) > span,
+.service-area-list a:is(:hover, :focus-visible, [data-highlighted]) > span,
 button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
-:is(.about-copy a:not(.button), .legal-page a, .contact-service-areas a):is(:hover, :focus-visible) { background-size: 100% 2px; }
+:is(.about-copy a:not(.button), .legal-page a):is(:hover, :focus-visible) { background-size: 100% 2px; }
 .footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; white-space: nowrap; gap: 16px; margin-top: 30px; border-top: 1px solid #4a4641; padding-top: 18px; color: #e1ddd4; font-size: .83rem; }
 .footer-bottom div { display: flex; gap: 16px; }
 .footer-bottom .footer-social { gap: 2px; }
@@ -247,15 +248,9 @@ button.offer-dialog-dismiss:is(:hover, :focus-visible) > span,
 .about-copy { min-width: 0; }
 .about-copy > .button { display: flex; margin-inline-start: auto; }
 .about-copy > section:first-child h2 { margin-top: 0; }
-.about-copy a:not(.button), .legal-page a, .contact-service-areas a { text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.about-copy a:not(.button), .legal-page a { text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .contact-details > section { margin-top: 24px; }
 .contact-details h2 { margin: 0 0 8px; font-size: 1.15rem; letter-spacing: normal; }
-.contact-service-areas { container: service-areas / inline-size; }
-.contact-service-areas ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(11, auto); grid-auto-flow: column; gap: 8px 16px; }
-@container service-areas (min-width: 360px) {
-  .contact-service-areas ul { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); }
-}
-.contact-service-areas li { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .contact-page .contact-links { margin-top: 0; }
 .contact-hours { max-width: 20rem; }
 .contact-hours > p { margin: 0 0 8px; color: #52504d; font-size: .875rem; }

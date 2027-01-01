@@ -1,0 +1,77 @@
+.support-page.service-areas-page {
+  /* Close to the shape of the service area, so little unserved land shows around it. */
+  --column-gap: clamp(24px, 2.5vw, 40px);
+  /* The last limit leaves room for the town names and three equal gaps. */
+  --map-width: min(50vw, 220px + 36vw, 100% - 400px - 3 * var(--column-gap));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--map-width);
+  align-content: start;
+  align-items: start;
+  column-gap: var(--column-gap);
+  max-width: none;
+  padding-block: clamp(44px, 4.5vw, 64px);
+}
+.service-areas-copy, .service-areas-map-panel { min-width: 0; }
+.service-areas-copy { container: areas-copy / inline-size; }
+/* Sized from its column, so the heading stays on one line at every width. */
+.support-page .service-areas-copy h1 { max-width: none; font-size: min(4rem, 12cqi); white-space: nowrap; }
+/* The map is always as tall as the text beside it, so it ends level with the search box. */
+.service-areas-map-panel { align-self: stretch; }
+.service-areas-copy > p { max-width: 52ch; }
+
+.service-area-list { container: service-areas / inline-size; margin-top: 20px; }
+.service-area-list ul { display: grid; grid-auto-flow: column; grid-template: repeat(var(--half), auto) / minmax(max-content, 1fr) minmax(0, 1fr); column-gap: 12px; }
+/* Three columns once every name fits on one line, with the same space between each. */
+@container service-areas (min-width: 435px) {
+  .service-area-list ul { grid-template: repeat(var(--third), auto) / repeat(3, max-content); justify-content: space-between; }
+}
+/* Beside the map, the list runs to the map's edge and ends in an empty column, so the space before the map matches too. */
+@media (min-width: 1100px) {
+  .service-area-list ul { grid-template: repeat(var(--third), auto) / repeat(3, max-content) 0; column-gap: 0; justify-content: space-between; margin-inline-end: calc(-1 * var(--column-gap)); }
+}
+@media (min-width: 1700px) {
+  .service-area-list a { font-size: 1.125rem; }
+}
+.service-area-list li { margin: 0; }
+.service-area-list a { display: flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+.service-area-list a:focus-visible { outline-offset: -2px; }
+
+.coverage-check { margin-top: 16px; padding: 12px 14px 14px; background: var(--color-warm-white); }
+.coverage-check-row { display: flex; gap: 8px; margin-top: 6px; }
+.coverage-check-row input { flex: 1; min-width: 0; }
+.support-page .coverage-check-row .button { width: auto; min-height: 44px; flex: none; margin-top: 0; padding-block: 8px; }
+.support-page .coverage-result { display: flex; gap: 8px; margin-top: 10px; font-size: .94rem; overflow-wrap: anywhere; }
+/* Collapse without hiding: screen readers only announce answers in a region they can already see. */
+.support-page .coverage-result:empty { margin-top: 0; }
+.coverage-result > span { min-width: 0; }
+.coverage-result svg { flex: none; margin-top: .3em; color: var(--color-orange); }
+.coverage-result a { font-weight: 650; text-decoration: underline 2px var(--color-orange); }
+
+.service-area-map { --service-area-color: var(--color-orange); --service-area-outside: #52504d; position: relative; height: 100%; overflow: hidden; background: var(--color-warm-white); }
+/* The extra class outranks the map library, which sets its container to relative. */
+.service-area-map > .service-area-map-canvas { position: absolute; inset: 0; background: var(--color-warm-white); }
+.service-area-map-note { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; }
+.service-area-map > .maplibregl-map { font-family: inherit; }
+.service-area-map .maplibregl-popup-content { padding: 0; border-radius: var(--radius); }
+.service-area-card { display: grid; padding: 10px 14px; color: var(--color-charcoal); font-size: .875rem; line-height: 1.4; }
+.service-area-card > :is(a, strong) { font-size: .94rem; font-weight: 650; }
+.service-area-card > a { display: flex; align-items: center; min-height: 44px; margin-block: -10px -6px; text-decoration: underline 2px var(--color-orange); }
+.service-area-pin { line-height: 0; cursor: pointer; }
+.service-area-pin path { fill: var(--service-area-color); stroke: white; stroke-width: 2; }
+.service-area-pin circle { fill: white; }
+.service-area-pin[data-status="outside"] path { fill: var(--service-area-outside); }
+
+/* Tablets and phones: one column, with the map at full width below the search box. */
+@media (max-width: 1099px) {
+  .support-page.service-areas-page { grid-template-columns: minmax(0, 1fr); }
+  /* The margins keep the answer above the map in view. */
+  .service-areas-map-panel { margin-top: 20px; scroll-margin-block: calc(var(--header-height) + var(--contact-strip-height) + 100px) 12px; }
+  .service-area-map { height: clamp(260px, min(80vw, 68svh), 600px); }
+}
+@media (max-width: 619px) {
+  .service-area-map { height: clamp(240px, min(88vw, 50svh), 400px); }
+}
+@media (max-width: 374px) {
+  .support-page .coverage-check-row .button { padding-inline: 12px; }
+  .coverage-check-row input { padding-inline: 8px; }
+}

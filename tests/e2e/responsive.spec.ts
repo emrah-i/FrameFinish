@@ -708,19 +708,16 @@ test('underlines black FREE in quote headings and keeps popup buttons full width
   }
 });
 
-test('keeps service dropdowns usable and fully expanded on desktop', async ({ page }) => {
+test('keeps the Services dropdown usable and fully expanded on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1099, height: 520 });
   await page.goto('/');
   const header = page.getByRole('banner');
   await header.getByRole('button', { name: 'Open menu' }).click();
   const mobile = header.getByRole('navigation', { name: 'Mobile navigation' });
-  const mobileToggle = mobile.getByRole('button', { name: 'Service Areas', exact: true });
+  const mobileToggle = mobile.getByRole('button', { name: 'Services', exact: true });
   await mobileToggle.click();
-  const mobileLinks = mobile.locator('#mobile-service-areas-menu a');
-  await expect(mobileLinks).toHaveCount(21);
-  expect(await mobileLinks.evaluateAll(links =>
-    new Set(links.map(link => Math.round(link.getBoundingClientRect().x))).size
-  )).toBe(2);
+  const mobileLinks = mobile.locator('#mobile-services-menu a');
+  await expect(mobileLinks).toHaveCount(3);
   await expect(mobile).toHaveCSS('overflow-y', 'auto');
 
   await page.setViewportSize({ width: 390, height: 520 });
@@ -745,24 +742,8 @@ test('keeps service dropdowns usable and fully expanded on desktop', async ({ pa
   await expect(servicesPanel.getByRole('link')).toHaveText(['Kitchens', 'Bathrooms', 'Basements']);
   await expect(servicesPanel).toHaveCSS('overflow-y', 'visible');
   expect(await servicesPanel.evaluate(panel => panel.scrollHeight)).toBe(await servicesPanel.evaluate(panel => panel.clientHeight));
-  const desktopToggle = desktop.getByRole('button', { name: 'Service Areas', exact: true });
-  await expect.poll(() => desktopToggle.evaluate(toggle => {
-    const label = toggle.querySelector('.nav-dropdown-label')!;
-    const chevron = toggle.querySelector('.services-chevron')!;
-    return getComputedStyle(label).color === getComputedStyle(chevron).color;
-  })).toBe(true);
-  await desktopToggle.click();
-  await expect(servicesToggle).toHaveAttribute('aria-expanded', 'false');
-  const desktopLinks = desktop.locator('#desktop-service-areas-menu a');
-  await expect(desktopLinks).toHaveCount(21);
-  expect(await desktopLinks.evaluateAll(links =>
-    new Set(links.map(link => Math.round(link.getBoundingClientRect().x))).size
-  )).toBe(3);
-  const areasPanel = desktop.locator('#desktop-service-areas-menu');
-  await expect(areasPanel).toHaveCSS('overflow-y', 'visible');
-  expect(await areasPanel.evaluate(panel => panel.scrollHeight)).toBe(await areasPanel.evaluate(panel => panel.clientHeight));
   await page.locator('main').click({ position: { x: 5, y: 5 } });
-  await expect(desktopToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(servicesToggle).toHaveAttribute('aria-expanded', 'false');
   await expectNoPageOverflow(page);
 });
 

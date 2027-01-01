@@ -47,6 +47,8 @@ export const test = base.extend<{ autoOffer: boolean; browserChecks: void }>({
     const watch = (page: Page) => page.on('pageerror', error => errors.push(error));
     context.on('page', watch);
     context.pages().forEach(watch);
+    // The service area map draws its outlines without street tiles, so tests never contact the tile service.
+    await context.route('https://tiles.openfreemap.org/**', route => route.abort());
     await context.route(widgetScript, route => route.fulfill({
       contentType: 'application/javascript',
       body: `

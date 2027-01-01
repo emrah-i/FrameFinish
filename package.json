@@ -15,13 +15,15 @@
     "check:release": "node scripts/check-release.mjs",
     "deploy": "npm run build && npm run check:release && wrangler deploy --env production",
     "smoke:local": "node scripts/smoke-local.mjs",
-    "photos:prepare": "node scripts/prepare-photos.mjs"
+    "photos:prepare": "node scripts/prepare-photos.mjs",
+    "areas:build": "node scripts/build-service-areas.mjs"
   },
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "7.3.1",
     "embla-carousel-auto-scroll": "8.6.0",
     "embla-carousel-solid": "8.6.0",
     "hono": "4.13.16",
+    "maplibre-gl": "6.23.1",
     "motion": "14.9.1",
     "solid-js": "1.9.18"
   },
