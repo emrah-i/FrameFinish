@@ -2,6 +2,8 @@ type TurnstileApi = {
   render: (element: HTMLElement, options: {
     sitekey: string;
     action: string;
+    appearance: 'interaction-only';
+    theme: 'light';
     callback: (token: string) => void;
     'error-callback': () => void;
     'expired-callback': () => void;

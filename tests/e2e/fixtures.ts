@@ -56,7 +56,7 @@ export const test = base.extend<{ autoOffer: boolean; browserChecks: void }>({
         const widgets = new Map();
         window.turnstile = {
           render(element, options) {
-            if (options.sitekey !== 'synthetic-browser-key' || options.action !== 'estimate') {
+            if (options.sitekey !== 'synthetic-browser-key' || options.action !== 'estimate' || options.appearance !== 'interaction-only') {
               throw new Error('Unexpected Turnstile configuration');
             }
             const id = String(++sequence);

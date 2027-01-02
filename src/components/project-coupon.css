@@ -1,0 +1,54 @@
+.project-coupon { background: var(--color-charcoal); color: white; }
+.coupon-content {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  overflow: hidden;
+}
+.coupon-stub {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: clamp(22px, 4vw, 54px);
+  background: var(--color-orange);
+  color: var(--color-charcoal);
+  border-inline-end: 2px dashed var(--color-charcoal);
+}
+/* Notches punched through both ends of the perforation. */
+.coupon-stub::before, .coupon-stub::after {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-charcoal);
+  content: "";
+}
+.coupon-stub::before { inset-block-start: -10px; }
+.coupon-stub::after { inset-block-end: -10px; }
+.coupon-amount { font-size: clamp(3.25rem, 6vw, 6rem); font-weight: 700; line-height: 1; letter-spacing: -.05em; }
+.coupon-off { margin-top: 8px; font-size: clamp(1.75rem, 3.25vw, 2.75rem); font-weight: 700; line-height: 1; }
+.coupon-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: clamp(24px, 4vw, 52px);
+  background: white;
+  color: var(--color-charcoal);
+}
+.coupon-copy { flex: 1 1 20rem; min-width: 0; }
+.coupon-copy :is(h2, p) { text-wrap: balance; }
+.coupon-copy p { max-width: 52ch; margin-top: 8px; color: #52504d; }
+.coupon-body .button { margin-inline-start: auto; }
+
+@media (max-width: 700px) {
+  .coupon-content { grid-template-columns: minmax(0, 1fr); }
+  .coupon-copy { flex-basis: 100%; }
+  .coupon-body .button { margin-inline: auto; }
+  .coupon-stub { border-inline-end: 0; border-block-end: 2px dashed var(--color-charcoal); }
+  .coupon-stub::before { inset: auto auto -11px -10px; }
+  .coupon-stub::after { inset: auto -10px -11px auto; }
+}

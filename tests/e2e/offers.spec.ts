@@ -80,7 +80,7 @@ test.describe('automatic $500 project offer', () => {
     await page.goto('/');
     await scrollToHeroBoundary(page, 20);
     await expect(offer).toHaveCount(0);
-    await page.getByRole('link', { name: 'Claim Offer' }).click();
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Claim Offer' }).click();
     await expect(offer).toBeVisible();
   });
 
@@ -188,5 +188,38 @@ test('matches the glow and animates both offer dismiss labels', async ({ page })
     await dismiss.click();
     await expect(offer).toHaveCount(0);
     await expect(trigger).toBeFocused();
+  }
+});
+
+test('shows the $500 coupon before the quote section and opens the offer from it', async ({ page }) => {
+  for (const path of ['/', '/service-areas/norman', '/services/kitchen']) {
+    await page.goto(path);
+    await expect(page.locator('#first-project-coupon + .estimate-section')).toHaveCount(1);
+    await expect(page.locator('#customer-reviews, .hero-google-rating')).toHaveCount(0);
+    const coupon = page.getByRole('region', { name: 'Get $500 OFF Your First Home Remodeling Project' });
+    await expect(coupon).toHaveCSS('background-color', 'rgb(23, 23, 23)');
+    const claim = coupon.getByRole('link', { name: 'Claim Offer' });
+    await claim.click();
+    await expect(page.getByRole('dialog', { name: claimTitle })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(claim).toBeFocused();
+  }
+});
+
+test('stacks the coupon stub and turns its perforation on phones', async ({ page }) => {
+  for (const width of [1440, 1024, 768, 701, 700, 390, 320]) {
+    await page.setViewportSize({ width, height: 860 });
+    await page.goto('/');
+    const coupon = page.locator('#first-project-coupon');
+    const stub = coupon.locator('.coupon-stub');
+    await expect(stub).toHaveText('$500OFF');
+    await expect(stub).toHaveCSS('background-color', 'rgb(251, 93, 50)');
+    await expect(stub).toHaveCSS(width <= 700 ? 'border-bottom-style' : 'border-right-style', 'dashed');
+    const stubBox = (await stub.boundingBox())!;
+    const bodyBox = (await coupon.locator('.coupon-body').boundingBox())!;
+    if (width <= 700) expect(bodyBox.y).toBeCloseTo(stubBox.y + stubBox.height, 0);
+    else expect(bodyBox.x).toBeCloseTo(stubBox.x + stubBox.width, 0);
+    expect(await coupon.evaluate(section => section.scrollWidth <= section.clientWidth + 1)).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   }
 });

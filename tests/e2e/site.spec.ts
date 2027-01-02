@@ -430,7 +430,7 @@ test('opens service details, switches FAQ answers, and operates the completed-wo
   await expect(second).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('makes the process steps and production reviews usable', async ({ page }) => {
+test('makes the process steps usable', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'See Our Work' }).click();
   await expect(page).toHaveURL(/#why-choose-us$/);
@@ -453,7 +453,11 @@ test('makes the process steps and production reviews usable', async ({ page }) =
   await third.click();
   await expect(third).toHaveAttribute('aria-current', 'step');
   await expect(first).not.toHaveAttribute('aria-current', 'step');
+});
 
+// Reviews are commented out on the site until the review data is updated. Restore with them.
+test.skip('makes production reviews usable', async ({ page }) => {
+  await page.goto('/');
   const reviews = page.getByRole('region', { name: 'Remodeling Reviews from Homeowners Like You' });
   const items = reviews.getByRole('listitem');
   const more = reviews.getByRole('button', { name: 'Load More' });
@@ -473,7 +477,8 @@ test('makes the process steps and production reviews usable', async ({ page }) =
   await expect(items.nth(batchSize)).toBeFocused();
 });
 
-test('links the animated hero review badge to the production reviews', async ({ page }) => {
+// Reviews are commented out on the site until the review data is updated. Restore with them.
+test.skip('links the animated hero review badge to the production reviews', async ({ page }) => {
   await page.goto('/');
   const badge = page.getByRole('link', { name: 'Read 46 customer reviews, rated 4.9 out of 5' });
   await expect(badge).toHaveCSS('transition-property', /background-color.*transform|transform.*background-color/);
@@ -526,8 +531,8 @@ test('keeps policy authorization and shows informational notices outside the sti
 
 
 test('links footer Explore to the homepage sections and supporting pages in order', async ({ page }) => {
-  const labels = ['Our Services', 'Why Choose Us', 'Our Process', 'Reviews'];
-  const anchors = ['services', 'why-choose-us', 'process', 'customer-reviews'];
+  const labels = ['Our Services', 'Why Choose Us', 'Our Process'];
+  const anchors = ['services', 'why-choose-us', 'process'];
   const pages = [['About Us', '/about'], ['Contact Us', '/contact']];
   const explore = page.getByRole('contentinfo').locator('.footer-explore');
   await page.goto('/services/kitchen');

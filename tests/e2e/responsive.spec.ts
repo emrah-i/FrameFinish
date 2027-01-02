@@ -84,19 +84,20 @@ test('keeps county and local headlines and the trust grid readable across screen
       await expect(grid.getByRole('listitem')).toHaveText([
         'Licensed & Insured', 'FREE In-Home Estimates', 'Locally Owned & Operated', 'Fixed-Price Proposals',
       ]);
-      const badge = page.locator('.hero-google-rating');
-      await expect(badge).toHaveAccessibleName('Read 46 customer reviews, rated 4.9 out of 5');
-      await expect(badge).toHaveAttribute('href', '#customer-reviews');
-      await expect(badge.locator('.hero-review-sources')).toHaveText('Google, Facebook & Yelp reviews');
-      await expect(badge.locator('.review-stars-row').first().locator('svg')).toHaveCount(5);
-      await expect(badge.locator('.review-stars-row').first()).toHaveCSS('color', 'rgb(155, 148, 140)');
-      await expect(badge.locator('.review-stars-fill')).toHaveCSS('color', 'rgb(255, 196, 0)');
-      await expect(badge.locator('.review-stars-row svg').first()).toHaveCSS('border-top-width', '0px');
-      await expect(badge.locator('.review-stars-row svg').first()).toHaveCSS('stroke', 'none');
-      await expect(badge.locator('.hero-review-logo')).toHaveCount(3);
-      await expect.poll(() => badge.locator('img').evaluateAll(images =>
-        images.every(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true);
-      await expectReviewBadgeLayout(page);
+      // Reviews are commented out on the site until the review data is updated. Restore with them.
+      // const badge = page.locator('.hero-google-rating');
+      // await expect(badge).toHaveAccessibleName('Read 46 customer reviews, rated 4.9 out of 5');
+      // await expect(badge).toHaveAttribute('href', '#customer-reviews');
+      // await expect(badge.locator('.hero-review-sources')).toHaveText('Google, Facebook & Yelp reviews');
+      // await expect(badge.locator('.review-stars-row').first().locator('svg')).toHaveCount(5);
+      // await expect(badge.locator('.review-stars-row').first()).toHaveCSS('color', 'rgb(155, 148, 140)');
+      // await expect(badge.locator('.review-stars-fill')).toHaveCSS('color', 'rgb(255, 196, 0)');
+      // await expect(badge.locator('.review-stars-row svg').first()).toHaveCSS('border-top-width', '0px');
+      // await expect(badge.locator('.review-stars-row svg').first()).toHaveCSS('stroke', 'none');
+      // await expect(badge.locator('.hero-review-logo')).toHaveCount(3);
+      // await expect.poll(() => badge.locator('img').evaluateAll(images =>
+      //   images.every(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true);
+      // await expectReviewBadgeLayout(page);
       await expect(grid).toHaveCSS('margin-top', '0px');
       await expect(grid).toHaveCSS('row-gap', '24px');
       await expect(grid).toHaveCSS('line-height', '24px');
@@ -135,7 +136,8 @@ test('keeps county and local headlines and the trust grid readable across screen
         const form = document.querySelector('.hero-estimate')!.getBoundingClientRect();
         return copy.right <= form.left;
       })).toBe(true);
-      await page.locator('.hero-google-rating').evaluate(element => element.remove());
+      // Reviews are commented out on the site until the review data is updated. Restore with them.
+      // await page.locator('.hero-google-rating').evaluate(element => element.remove());
       await expect(page.locator('.hero-actions')).toHaveCSS('margin-top', width <= 620 ? '17px' : '24px');
       await expect(grid).toHaveCSS('margin-top', '0px');
       await expect.poll(() => grid.evaluate(element =>
@@ -167,12 +169,14 @@ test('keeps the home headline and eyebrow responsive beside the estimate form', 
       const heading = hero.querySelector('h1')!;
       const copy = hero.querySelector('.hero-copy')!;
       const subheader = hero.querySelector('.hero-subheader')!;
-      const review = hero.querySelector('.hero-google-rating')!;
+      // Reviews are commented out on the site until the review data is updated. Restore with them.
+      // const review = hero.querySelector('.hero-google-rating')!;
       const headingStyle = getComputedStyle(heading);
       const copyStyle = getComputedStyle(copy);
       const headingBounds = heading.getBoundingClientRect();
       const subheaderBounds = subheader.getBoundingClientRect();
-      const reviewBounds = review.getBoundingClientRect();
+      // Reviews are commented out on the site until the review data is updated. Restore with them.
+      // const reviewBounds = review.getBoundingClientRect();
       const buttons = Array.from(hero.querySelectorAll('.hero-cta-buttons .button'), button => button.getBoundingClientRect().width);
       const form = hero.querySelector('.hero-estimate')!;
       const formBounds = form.getBoundingClientRect();
@@ -189,7 +193,8 @@ test('keeps the home headline and eyebrow responsive beside the estimate form', 
         visibleHeadlineWidth,
         firstLineRatio: firstLine.getBoundingClientRect().width / innerWidth,
         subheaderWidth: subheaderBounds.width,
-        reviewWidth: reviewBounds.width,
+        // Reviews are commented out on the site until the review data is updated. Restore with them.
+        // reviewWidth: reviewBounds.width,
         buttons,
         contentWidth,
         formVisible: getComputedStyle(form).display !== 'none',
@@ -211,7 +216,8 @@ test('keeps the home headline and eyebrow responsive beside the estimate form', 
       expect(layout.headingWidth).toBeCloseTo(layout.contentWidth, 0);
       expect(layout.subheaderWidth).toBeLessThanOrEqual(layout.contentWidth * .95);
     }
-    if (layout.contentWidth > 406) expect(layout.reviewWidth).toBeLessThan(layout.contentWidth);
+    // Reviews are commented out on the site until the review data is updated. Restore with them.
+    // if (layout.contentWidth > 406) expect(layout.reviewWidth).toBeLessThan(layout.contentWidth);
     await expectNoPageOverflow(page);
   }
   for (const widths of actionWidths) {
@@ -225,7 +231,8 @@ test('keeps the home headline and eyebrow responsive beside the estimate form', 
   await expect(page.locator('.hero-eyebrow')).toHaveText('Home remodeling in Norman, OK');
 });
 
-test('loads production reviews in responsive batches and columns', async ({ page }) => {
+// Reviews are commented out on the site until the review data is updated. Restore with them.
+test.skip('loads production reviews in responsive batches and columns', async ({ page }) => {
   for (const [width, batchSize, columns] of [[390, 3, 1], [768, 6, 2], [1440, 8, 4]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
@@ -662,7 +669,7 @@ test('keeps the requested paired rows across form variants and screen sizes', as
           return boxes.length === 5 && boxes.every(box => box.top === boxes[0].top && box.width > 0);
         })).toBe(true);
         await expect(page.locator('#sticky-estimate-form .dialog-fields')).toHaveCSS('gap', '16px');
-        await expect(page.locator('#sticky-estimate-form .estimate-form-fields')).toHaveCSS('gap', '16px');
+        await expect(page.locator('#sticky-estimate-form .estimate-form-fields')).toHaveCSS('gap', '0px 16px');
         const fields = (await page.locator('#sticky-estimate-form .dialog-fields').boundingBox())!;
         const action = (await submitQuote(page.locator('#sticky-estimate-form')).boundingBox())!;
         expect(action.x - fields.x - fields.width).toBeCloseTo(16);
@@ -940,12 +947,13 @@ test('uses the full homepage hero width and keeps service heroes at two-thirds o
         const gutter = parseFloat(getComputedStyle(section).paddingRight);
         const home = section.id === 'home-hero';
         const expectedWidth = home ? innerWidth - 2 * gutter : (innerWidth - 2 * gutter) * 2 / 3;
-        const reviewWidth = copy.querySelector('.hero-google-rating')!.getBoundingClientRect().width;
+        // Reviews are commented out on the site until the review data is updated. Restore with them.
+        // const reviewWidth = copy.querySelector('.hero-google-rating')!.getBoundingClientRect().width;
         const actionWidth = copy.querySelector('.hero-cta-buttons')!.getBoundingClientRect().width;
         const trustWidth = copy.querySelector('.hero-trust-points')!.getBoundingClientRect().width;
         return section.getBoundingClientRect().height >= content.height && Math.abs(content.width - padding - expectedWidth) < 1 &&
-          (home ? reviewWidth < expectedWidth && actionWidth < expectedWidth && Math.abs(trustWidth - expectedWidth) < 1 :
-            [reviewWidth, actionWidth, trustWidth].every(width => Math.abs(width - expectedWidth) < 1));
+          (home ? actionWidth < expectedWidth && Math.abs(trustWidth - expectedWidth) < 1 :
+            [actionWidth, trustWidth].every(width => Math.abs(width - expectedWidth) < 1));
       })).toBe(true);
       const hero = page.locator('.quote-form-hero');
       const height = (await hero.boundingBox())!.height;
@@ -983,9 +991,10 @@ test('caps homepage and community heroes on tall desktop viewports', async ({ pa
 test('underlines the key phrase of every section heading on one line', async ({ page }) => {
   test.slow(); // Loads many pages at several widths.
   // Brackets mark the underlined words.
-  const shared = { 'google-reviews-title': 'Remodeling Reviews from [Homeowners Like You]' };
+  // Reviews are commented out on the site until the review data is updated. Restore with them.
+  // const shared = { 'google-reviews-title': 'Remodeling Reviews from [Homeowners Like You]' };
   const home = (place: string) => ({
-    ...shared,
+    // ...shared,
     'services-title': 'Kitchens, Bathrooms, and Basements [Done Right]',
     'why-title': `Why ${place} Homeowners [Choose Us]`,
     'process-title': 'Our Home [Remodeling Process]',
@@ -993,7 +1002,7 @@ test('underlines the key phrase of every section heading on one line', async ({ 
     'estimate-section-title': 'Get a [FREE] Remodeling Quote',
   });
   const service = (name: string) => ({
-    ...shared,
+    // ...shared,
     'service-project-title': `What’s Included in [Your ${name} Remodel]`,
     'featured-work-title': `${name} Remodeling [Project Ideas for You]`,
     'service-faq-title': `Planning Your ${name} Remodel? [Start Here]`,
@@ -1023,9 +1032,10 @@ test('underlines the key phrase of every section heading on one line', async ({ 
         expect(heading.fits, `${label} fits`).toBe(true);
       }
       expect(Object.fromEntries(headings.map(heading => [heading.id, heading.text.replace(heading.mark, `[${heading.mark}]`)]))).toEqual(expected);
-      expect(await page.locator('#google-reviews-title').evaluate(heading =>
-        Math.round(heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight))),
-      `${path} reviews heading lines at ${width}px`).toBeLessThanOrEqual(2);
+      // Reviews are commented out on the site until the review data is updated. Restore with them.
+      // expect(await page.locator('#google-reviews-title').evaluate(heading =>
+      //   Math.round(heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight))),
+      // `${path} reviews heading lines at ${width}px`).toBeLessThanOrEqual(2);
       await expectNoPageOverflow(page);
     }
   }

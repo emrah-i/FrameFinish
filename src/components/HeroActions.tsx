@@ -1,6 +1,6 @@
 import { For } from 'solid-js';
 import { EstimateTrigger } from './estimate/Estimate';
-import HeroGoogleRating from './HeroGoogleRating';
+// import HeroGoogleRating from './HeroGoogleRating';
 import { Icon } from './Icon';
 import type { ServiceRoute } from '../shared/service-routes';
 
@@ -26,7 +26,8 @@ export default function HeroActions(props: { workHref: string; category?: Servic
   }
 
   return <div class="hero-actions">
-    <HeroGoogleRating />
+    {/* Hidden until the review data is updated. Uncomment to restore. */}
+    {/* <HeroGoogleRating /> */}
     <div class="hero-cta-buttons">
       <EstimateTrigger source={props.category ? 'services' : 'hero'} class="button button-primary"
         prefill={() => props.category ? { category: props.category } : {}} />

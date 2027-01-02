@@ -112,7 +112,7 @@ test('recovers from a widget load error, token expiry, and rejected verification
   await fillRequest(form, {}, true);
   await expect(retry).toBeVisible();
   await button.click();
-  await expect(alert).toHaveText('Complete verification before sending your request.');
+  await expect(alert).toHaveText('We’re finishing a quick security check. Please try again in a moment.');
   await expect(alert).toBeFocused();
   expect(posts).toHaveLength(0);
 
@@ -121,7 +121,7 @@ test('recovers from a widget load error, token expiry, and rejected verification
   await complete.click();
   await form.getByRole('button', { name: 'Expire test verification' }).click();
   await button.click();
-  await expect(alert).toHaveText('Complete verification before sending your request.');
+  await expect(alert).toHaveText('We’re finishing a quick security check. Please try again in a moment.');
   expect(posts).toHaveLength(0);
 
   await complete.click();
@@ -130,7 +130,7 @@ test('recovers from a widget load error, token expiry, and rejected verification
   await expect(alert).toBeFocused();
   await expect(form.getByLabel('Message', { exact: true })).toHaveValue(homeowner.description);
   await button.click();
-  await expect(alert).toHaveText('Complete verification before sending your request.');
+  await expect(alert).toHaveText('We’re finishing a quick security check. Please try again in a moment.');
   expect(posts).toHaveLength(1);
   await complete.click();
   const accepted = await submitToPreview(page, button);

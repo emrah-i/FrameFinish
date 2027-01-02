@@ -6,7 +6,7 @@ Source of truth is the code; update this file when a pattern here changes.
 ## Visual language
 
 - Charcoal and white with one accent (orange). Flat surfaces, small 4px corners, few borders, large tightly tracked headings, real project photos.
-- Sections alternate background: photo hero → white (services) → warm white (why choose us) → white (process) → charcoal (reviews) → white (estimate) → charcoal (footer).
+- Sections alternate background: photo hero → white (services) → warm white (why choose us) → white (process) → charcoal (coupon, in place of reviews for now) → white (estimate) → charcoal (footer).
 - Cards contrast with their section: warm-white cards on white, white cards on charcoal.
 - Resting cards are flat. Shadows belong to floating things (hero form, dialogs, dropdowns, sticky bar); glows are for button hover.
 
@@ -73,6 +73,8 @@ Recurring literals without tokens; reuse these rather than adding near-duplicate
 - **Quote CTA**: always use `<EstimateTrigger source class prefill?>`. It opens the dialog, and is a real link to `/contact#estimate-contact` when JS is off. It adds the `quote-action` glow. Use `<QuoteLabel />` for the wording.
 - **Estimate form**: one `EstimateForm` serves the hero, sticky, modal, bottom and contact forms. Extend it instead of building another form. Fields share a saved draft.
 - **Inputs**: borderless white on a warm-white panel, 44px minimum height, 2px orange focus outline. Labels sit above. Errors are temporary `FieldErrorTooltip`s plus `aria-invalid`.
+- **Reviews are hidden for now**: `GoogleReviews`, `HeroGoogleRating` and the footer Reviews link are commented out in `Home.tsx`, `Service.tsx`, `HeroActions.tsx` and `Layout.tsx` until the review data is updated. Keep the code. When restoring them, also re-enable the skipped and commented-out review tests.
+- **Coupon**: `ProjectCoupon` is the $500 offer as a ticket: orange stub, dashed perforation with notches, white body, on charcoal. The stub moves to the top at ≤700px. Its text comes from `src/lib/project-offer.ts`, and its button opens the same offer dialog as the footer.
 - **Dialogs**: native `<dialog>` with `showModal()`, `.dialog-head` and `.dialog-close`; focus returns to the opener. Offer dialogs add a charcoal summary panel with an orange amount, hidden on small screens.
 - **Photos**: `<Photo image sizes />` with a `PhotoAsset` from `src/shared/content.ts`. Files are WebP: `{id}-480`, `{id}-960` (if wide enough), `{id}`. Set `priority` only on above-the-fold images.
 - **Carousels**: `LoopingMediaCarousel` (Embla auto-scroll plus lightbox). Photos in a row share `--photo-height` and keep their own shape through the image `width` and `height` attributes, so there is no letterboxing; only a photo wider than its column is cropped. Beside the bottom form they fill the form's height. Pauses off screen, on drag, in a hidden tab and for reduced motion.

@@ -118,6 +118,9 @@ export function EstimateForm(props: { prefix: string; modal?: ModalForm; contact
       const widget = api.render(verification, {
         sitekey: site.turnstileSiteKey,
         action: 'estimate',
+        // Hidden unless Cloudflare needs the visitor to do something.
+        appearance: 'interaction-only',
+        theme: 'light',
         callback: setToken,
         'error-callback': () => { setToken(''); setVerificationError(true); },
         'expired-callback': () => setToken(''),
@@ -185,7 +188,7 @@ export function EstimateForm(props: { prefix: string; modal?: ModalForm; contact
     }
     if (site.turnstileSiteKey && !token()) {
       startVerification();
-      setMessage('Complete verification before sending your request.');
+      setMessage('We’re finishing a quick security check. Please try again in a moment.');
       focus('error');
       return;
     }

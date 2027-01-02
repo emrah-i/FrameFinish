@@ -10,7 +10,8 @@ import { Icon } from '../components/Icon';
 import SectionHeading from '../components/SectionHeading';
 import WhyChooseUs from '../components/WhyChooseUs';
 import FeaturedWorkGallery from '../components/FeaturedWorkGallery';
-import GoogleReviews from '../components/GoogleReviews';
+// import GoogleReviews from '../components/GoogleReviews';
+import ProjectCoupon from '../components/ProjectCoupon';
 import ProcessTimeline from '../components/ProcessTimeline';
 
 export default function Home(props: { location?: string } = {}) {
@@ -83,7 +84,9 @@ export default function Home(props: { location?: string } = {}) {
 
     <ProcessTimeline />
 
-    <GoogleReviews />
+    {/* Reviews are hidden until the review data is updated. Uncomment to restore. */}
+    {/* <GoogleReviews /> */}
+    <ProjectCoupon />
     <EstimateSection><FeaturedWorkGallery /></EstimateSection>
   </main>;
 }

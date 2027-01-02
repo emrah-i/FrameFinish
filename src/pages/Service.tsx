@@ -5,7 +5,8 @@ import EstimateSection from '../components/estimate/EstimateSection';
 import HeroEstimate from '../components/estimate/HeroEstimate';
 import HeroActions from '../components/HeroActions';
 import { Icon } from '../components/Icon';
-import GoogleReviews from '../components/GoogleReviews';
+// import GoogleReviews from '../components/GoogleReviews';
+import ProjectCoupon from '../components/ProjectCoupon';
 import { Photo } from '../components/Photo';
 import SectionHeading from '../components/SectionHeading';
 import { serviceNames, type ServiceRoute } from '../shared/service-routes';
@@ -75,7 +76,9 @@ export default function Service(props: { service: ServiceRoute }) {
       </div>
     </section>
 
-    <GoogleReviews />
+    {/* Reviews are hidden until the review data is updated. Uncomment to restore. */}
+    {/* <GoogleReviews /> */}
+    <ProjectCoupon />
     <EstimateSection category={props.service.id}>
       <FeaturedWorkGallery service={props.service.id} placement="estimate" />
     </EstimateSection>
